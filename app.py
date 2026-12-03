@@ -3,10 +3,12 @@
 Run with:  streamlit run app.py
 """
 
+from pathlib import Path
+
 import streamlit as st
 
 from xmet_wb import __app_name__
-from views import home
+from views import home, instructions
 from views.altnaat import selector
 from views.conformity import mpu
 from views.dpcr import value_assignment
@@ -18,6 +20,8 @@ from views.shared import CSS, brand_sidebar, sidebar_footer
 st.set_page_config(page_title=__app_name__, page_icon=":material/biotech:", layout="wide",
                    initial_sidebar_state="expanded")
 st.markdown(CSS, unsafe_allow_html=True)
+st.logo(str(Path(__file__).parent / "assets" / "xmet-logo.png"), size="large",
+        link="https://github.com/burhanettiny/xmet")
 
 P = {
     "home": st.Page(home.render, title="Home", icon=":material/home:", url_path="home", default=True),
@@ -31,6 +35,8 @@ P = {
                           url_path="conformity"),
     "variant": st.Page(inclusivity.render, title="Variant readiness", icon=":material/genetics:",
                        url_path="variant-readiness"),
+    "instructions": st.Page(instructions.render, title="Instructions for use", icon=":material/menu_book:",
+                            url_path="instructions"),
 }
 home.PAGES.update(P)
 
@@ -54,6 +60,7 @@ pages = {
     "Qualitative tests · A3.5.9": [P["lod-uncertainty"]],
     "Conformity · A2.5.2–A2.5.4": [P["conformity"]],
     "Rapid response · A1.5.2": [P["variant"]],
+    "Documentation": [P["instructions"]],
 }
 
 nav = st.navigation(pages, expanded=True)

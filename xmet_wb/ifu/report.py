@@ -3,9 +3,11 @@ HTML report suitable for attaching to A1.1.4 deliverables."""
 
 from __future__ import annotations
 
+import base64
 import html
 import io
 from datetime import datetime
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -17,6 +19,18 @@ from .. import __app_name__, __version__
 from . import charts as ch
 from ..core import metrology as m
 from .processing import Processed, pathogen_summary, precision_by_kit, strain_spread
+
+LOGO = Path(__file__).resolve().parents[2] / "assets" / "xmet-logo.png"
+
+
+def _logo_tag() -> str:
+    """Inline the project logo so the report stays a single self-contained file."""
+    try:
+        b64 = base64.b64encode(LOGO.read_bytes()).decode("ascii")
+    except OSError:
+        return ""
+    return f'<img class="logo" src="data:image/png;base64,{b64}" alt="XMET">'
+
 
 ACK = ("The project 25HLT01 XMET has received funding from the European Partnership on Metrology, "
        "co-financed from the European Union’s Horizon Europe Research and Innovation Programme and by the "
@@ -158,6 +172,7 @@ CSS = """
 font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
 main{max-width:1080px;margin:0 auto;padding:40px 32px 64px;background:var(--surface)}
 header{border-bottom:3px solid var(--accent);padding-bottom:16px;margin-bottom:24px}
+header .logo{height:46px;display:block;margin-bottom:12px;border-radius:4px}
 .kicker{color:var(--accent);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
 h1{font-size:26px;margin:6px 0 4px} h2{font-size:19px;margin:36px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
 h3{font-size:15px;margin:22px 0 6px} .meta{color:var(--ink2);font-size:13px}
@@ -237,7 +252,7 @@ def to_html(p: Processed, aps: float, budget_levels: list[tuple[str, float]], re
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>XMET A1.1.4 – IVD state-of-the-art report</title><style>{CSS}</style></head><body><main>
-<header><div class="kicker">XMET (25HLT01) · Activity A1.1.4</div>
+<header>{_logo_tag()}<div class="kicker">XMET (25HLT01) · Activity A1.1.4</div>
 <h1>State of the art of nucleic-acid IVDs from instructions for use</h1>
 <div class="meta">Source workbook: {html.escape(str(p.meta.get('filename', '')))} · template v{html.escape(str(p.meta.get('template_version', '–')))}
  · generated {now}{(' · ' + html.escape(author)) if author else ''}</div></header>

@@ -1,0 +1,204 @@
+# Instructions for Use
+
+**XMET Metrology Workbench** — metrological tools for the XMET reference measurement system for
+infectious-disease diagnostics (EURAMET project 25HLT01).
+
+Developed at TÜBİTAK UME (Ulusal Metroloji Enstitüsü), Bioanalysis Laboratory, Kocaeli, Türkiye.
+
+---
+
+## 1 Intended use
+
+The Workbench supports the metrological evaluation of nucleic-acid in vitro diagnostic tests and of the
+reference materials and reference measurement procedures that underpin them. It is a calculation and
+documentation aid for metrologists, reference laboratories and quality managers.
+
+It is **for research, method development and reference-measurement work**. It is not an in vitro diagnostic
+medical device, it does not process patient data, and no output of it may be used to diagnose, treat or
+monitor a patient, nor to release a batch of product, without independent review by a qualified person.
+
+Every number the Workbench produces is a consequence of the data entered into it. It does not measure
+anything, it does not consult any database, and it does not make decisions.
+
+## 2 Principle
+
+Each module implements published metrological models and shows the result together with its uncertainty.
+Six modules are provided; each serves a project activity and can be used on its own.
+
+| Module | Computes |
+|---|---|
+| IVD SoA Explorer | Harmonised limits of detection and imprecision from manufacturers' instructions for use; the target uncertainty of a reference measurement procedure along an ISO 17511:2020 calibration hierarchy |
+| altNAAT Selector | A weighted, multi-rater score for candidate technologies, its robustness to the choice of weights, and the agreement between raters |
+| dPCR Value Assignment | Copy-number concentration from partition counts, with the uncertainty of counting, partition volume, pipetting and dilution, and the characterisation, homogeneity and stability contributions of a reference material |
+| LoD Uncertainty | The limit of detection of a qualitative test from hit-rate data, and the uncertainty of that limit |
+| MPU Conformity | Whether a result conforms to a specification given its uncertainty, with guard bands and the resulting risks |
+| Variant Readiness | Where an assay's oligonucleotides mismatch a set of target sequences, and what that implies for the measured quantity |
+
+The equations are given in section 9 and on the *Methods* page of the application.
+
+## 3 What you must supply
+
+The Workbench starts empty. Fields that describe a property of your own system — volumes, uncertainties,
+partition counts, specification limits, measured values, prior distributions, measured ΔCt — are **not
+pre-filled**, because a default value in a metrology tool is read as a recommendation. The calculation waits
+until you enter them.
+
+Values that do carry a default are modelling choices, not measurements, and each is labelled where it
+appears: the amplification efficiency assumed when an instruction for use states none, the detection
+probability that defines the limit of detection, the length of the 3'-end window, the coverage factor, and
+the analytical performance specification read from an uploaded A1.1.4 workbook.
+
+| Module | Input |
+|---|---|
+| IVD SoA Explorer | The A1.1.4 IFU review workbook (.xlsx). Columns are matched by header text, so added or reordered columns do not break the import |
+| altNAAT Selector | Criteria, weights, candidates and 1–5 scores, typed in or returned on the Excel rater form the module generates |
+| dPCR Value Assignment | Partition counts per reaction; optionally characterisation, homogeneity and stability tables (CSV/XLSX) |
+| LoD Uncertainty | Concentration, replicates tested and replicates detected, at three levels or more |
+| MPU Conformity | Specification limits, the result and its standard uncertainty; for global risk, a prior from your own production or survey data |
+| Variant Readiness | Your own oligonucleotide table and your own target sequences in FASTA format |
+
+## 4 Procedure
+
+1. Open the module from the sidebar. The *Home* page lists all modules and the activity each one serves.
+2. Upload your file or enter your values. Where a file is expected, a blank template can be downloaded from
+   the module.
+3. Read the result together with the uncertainty and the caveats shown beside it.
+4. Export the analysis. Every module writes an Excel workbook containing the inputs, the derived quantities
+   and the settings used, so that the calculation can be reconstructed. The IVD SoA Explorer additionally
+   produces a self-contained HTML report.
+5. Record the software version (section 10) with the result.
+
+## 5 Interpretation
+
+- An uncertainty is a standard uncertainty (k = 1) unless the screen says otherwise. Expanded uncertainties
+  are labelled with their coverage factor.
+- A conformity decision depends on the decision rule chosen. State the rule, including the guard band, with
+  any pass/fail statement you report (ILAC-G8:2019).
+- A category such as "3'-terminal mismatch" or "not found" in the Variant Readiness module is a flag for
+  experimental follow-up, not a conclusion that the assay fails.
+- Results computed from a demonstration dataset are marked on screen with a banner. Those datasets are
+  computer-generated; no value in them comes from a real kit, material or measurement.
+
+## 6 Limitations
+
+Read these before relying on any output.
+
+1. **Verification is not validation.** The calculations have been verified against independent
+   implementations (section 8). They have not been compared against experimental reference data:
+   instrument software output for digital PCR, a published probit LoD study, or the worked examples of
+   JCGM 106. Until that is done, treat the Workbench as a calculation aid and check critical results by a
+   second route.
+2. **Ct to concentration** assumes log-normally distributed concentrations and a constant amplification
+   efficiency across the measuring interval. Where an instruction for use states no efficiency, the value
+   you set in the sidebar is used, and the result is only as good as that assumption.
+3. **Confidence interval of a standard deviation** uses χ² with n − 1 degrees of freedom. For nested
+   precision designs (site × day × run) the effective degrees of freedom are fewer, so the interval shown is
+   narrower than the true one.
+4. **Units of analytical sensitivity.** Infectivity units (TCID50, PFU, CEID50, FFU) are not converted to
+   copies. Without a common, traceable reference material such a conversion has no defined value.
+   Copy-based limits are converted assuming complete extraction recovery.
+5. **Pooled precision** combines levels measured at different concentrations; read it as a typical value,
+   not as the precision at any one level.
+6. **Global risk** requires a prior distribution of true values. The result is as uncertain as that prior,
+   which the Workbench does not estimate for you.
+7. **Oligonucleotide matching is ungapped.** An insertion or deletion inside a binding site is not resolved;
+   such a target exceeds the mismatch limit and is reported as "not found". That is a prompt for manual
+   alignment, not evidence of non-detection. The module also does not model thermodynamics: it reports where
+   mismatches sit, not what they will do.
+8. **ΔCt is never predicted.** The consequence of a mismatch is computed from a delay you have measured
+   yourself.
+9. **No sequences are built in.** The Workbench contains no pathogen, primer or probe sequence of any kind;
+   everything analysed comes from the files you upload.
+10. **Scope of the state-of-the-art data.** Figures produced by the IVD SoA Explorer describe the
+    instructions for use that have been reviewed and entered, not the market as a whole. Entries that a
+    second reviewer has not confirmed are preliminary and must not be cited as final.
+
+## 7 Data handling
+
+Uploaded files are processed in memory for the duration of the session and are not written to disk or
+transmitted anywhere. Closing or reloading the page discards them. No consortium data are contained in the
+software or its repository; the only bundled dataset is a synthetic demonstration workbook.
+
+If you run the Workbench on a shared or public server, anyone with access to that session can see the data
+loaded into it. For confidential material, run it locally.
+
+## 8 Verification
+
+`tests/test_validation.py` checks the numerical core against independent implementations rather than against
+itself:
+
+- the binomial GLM (probit and logit) against `statsmodels` — coefficients, standard errors and deviance;
+- the Wilson interval against `statsmodels.stats.proportion_confint`;
+- the homogeneity ANOVA against `scipy.stats.f_oneway`, and its ability to recover a known between-unit
+  standard deviation;
+- the stability regression against `statsmodels` OLS;
+- Kendall's W against the Friedman statistic in `scipy`;
+- the Ct-to-CV conversion, the χ² interval for a standard deviation, the digital-PCR counting uncertainty,
+  the GUM-S1 budget, the conformity risks, the operating characteristic and the delta-method interval for the
+  LoD against Monte Carlo simulation;
+- the oligonucleotide matching against a brute-force scan written independently of the vectorised code.
+
+The optimum occupancy of a digital assay is recovered as λ ≈ 1.594, in agreement with the published value.
+Run the suite with `pytest -q` after `pip install -r requirements-dev.txt`.
+
+## 9 Equations
+
+| Quantity | Equation |
+|---|---|
+| CV of concentration from SD of Ct | CV = √(exp((SD_Ct · ln(1+E))²) − 1) |
+| Confidence interval of a standard deviation | [ s√(ν/χ²_0.975,ν) , s√(ν/χ²_0.025,ν) ], ν = n − 1 |
+| Copies per partition | λ = −ln(1 − k/n) |
+| Counting uncertainty | u_rel(λ) = √( p / (n(1−p)) ) / λ, p = k/n |
+| Concentration in sample | c = λ / V_partition × V_reaction / V_template × D |
+| Between-unit homogeneity | s_bb = √((MS_B − MS_W)/n₀); u*_bb = √(MS_W/n₀) · (2/ν_W)^(1/4) |
+| Stability | u_stab = s(b₁) · t_shelf |
+| Reference-material uncertainty | u_CRM = √(u_char² + u_hom² + u_lts² + u_sts²) |
+| Target uncertainty | u_ref ≤ f · APS; u_routine ≤ √(APS² − Σu_i²) |
+| Detection probability | P = F(a + b · log₁₀c); LoD_q = 10^((F⁻¹(q) − a)/b) |
+| Conformance probability | p_c = Φ((T_U − y)/u) − Φ((T_L − y)/u) |
+| Guard band | w = g · u, with g = z_(1−α) for a target specific risk α at the acceptance limit |
+| Consequence of a mismatch | quantity and LoD shift by (1 + E)^ΔCt |
+
+## 10 Software identification and traceability
+
+| Item | Value |
+|---|---|
+| Name | XMET Metrology Workbench |
+| Version | 1.3.0 |
+| Repository | https://github.com/burhanettiny/xmet |
+| Licence | MIT |
+| Author | Burhanettin Yalçınkaya, TÜBİTAK UME, Bioanalysis Laboratory |
+| Citation | see `CITATION.cff` |
+
+Record the version, and where possible the commit identifier, with any result you report. A release archived
+on Zenodo carries a DOI that identifies the exact state of the code used.
+
+## 11 Reporting a problem
+
+Open an issue in the repository, stating the module, the version, what you entered and what you expected.
+Do not attach confidential or consortium data to an issue.
+
+## 12 References
+
+1. ISO 17511:2020 — In vitro diagnostic medical devices. Requirements for establishing metrological
+   traceability of values assigned to calibrators, trueness control materials and human samples.
+2. ISO 33405:2024 and ISO Guide 35 — Reference materials: characterisation, homogeneity and stability.
+3. JCGM 100:2008 (GUM) and JCGM 101:2008 (GUM Supplement 1).
+4. JCGM 106:2012 — The role of measurement uncertainty in conformity assessment.
+5. ILAC-G8:2019 — Guidelines on decision rules and statements of conformity.
+6. CLSI EP05-A3, EP15-A3 and EP17-A2 — Precision and detection capability.
+7. Sandberg S. et al. Defining analytical performance specifications: Consensus Statement from the 1st
+   Strategic Conference of the EFLM. *Clin Chem Lab Med* 2015;53:833–835.
+8. Braga F., Panteghini M. The utility of measurement uncertainty in medical laboratories.
+   *Clin Chem Lab Med* 2020;58:1407–1413.
+
+## 13 Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1.3.0 | 2026-12-03 | First issue of these instructions. Six modules; invented default values removed; verification suite added. |
+
+---
+
+*The project 25HLT01 XMET has received funding from the European Partnership on Metrology, co-financed from
+the European Union's Horizon Europe Research and Innovation Programme and by the Participating States.*

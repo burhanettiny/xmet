@@ -42,7 +42,8 @@ def render():
             st.caption(desc)
             if url and url in PAGES:
                 st.page_link(PAGES[url], label="Open", icon=":material/arrow_forward:")
-    st.caption(f"v{__version__} · Uploaded data are processed in memory for the session only.")
+    st.caption(f"v{__version__} · Uploaded data are processed in memory for the session only. "
+               "Read the instructions for use before relying on any output.")
 
 
 PAGES: dict = {}

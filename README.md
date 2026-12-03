@@ -1,3 +1,5 @@
+<img src="assets/xmet-logo.png" alt="XMET" height="64">
+
 # XMET Metrology Workbench
 
 **Metrological tools for the XMET reference measurement system for infectious-disease diagnostics (25HLT01)**
@@ -86,6 +88,13 @@ sample_data/              synthetic demonstration workbook
 scripts/                  demo-data generator
 tests/                    unit tests and page smoke tests
 ```
+
+## Instructions for use
+
+`docs/INSTRUCTIONS_FOR_USE.md` is the user document: intended use, what you must supply, how to read the
+results, the limitations, the equations and the software identification to record with a result. It is also
+shown inside the application under *Documentation → Instructions for use*. Read section 6, Limitations,
+before relying on any output.
 
 ## Tests and verification
 
