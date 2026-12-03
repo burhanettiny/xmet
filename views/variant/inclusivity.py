@@ -252,9 +252,15 @@ def _consequence(results, roll, oligos, seqs):
                 "experiments show that a given mismatch costs a certain number of cycles, the measured "
                 "quantity is low, and the detection limit high, by the same factor.")
     c = st.columns(3)
-    dct = c[0].number_input("Delay caused by the mismatch, ΔCt (cycles)", 0.0, 15.0, 3.0, 0.5,
-                            help="From your own experiments on this assay. Nothing here predicts ΔCt.")
+    dct = c[0].number_input("Delay caused by the mismatch, ΔCt (cycles)", 0.0, 15.0, value=None, step=0.5,
+                            placeholder="from your own experiments",
+                            help="From your own experiments on this assay. Nothing here predicts ΔCt, so no "
+                                 "value is pre-filled.")
     eff = c[1].number_input("Amplification efficiency E", 0.5, 1.1, 1.0, 0.01)
+    if dct is None:
+        st.info("Enter the delay you measured for this mismatch. The effect on the measured quantity follows "
+                "from it, but the delay itself has to be measured.", icon=":material/edit:")
+        return
     out = inc.apparent_loss(dct, eff)
     c[2].metric("Factor (1 + E)^ΔCt", f"{out['factor']:.1f} ×")
     st.markdown(f"With E = {eff:.0%}, a delay of **{dct:g} cycles** means the quantity of such a variant is "

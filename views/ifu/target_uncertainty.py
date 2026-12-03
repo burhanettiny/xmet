@@ -7,11 +7,13 @@ from xmet_wb.ifu import charts as ch
 from xmet_wb.core import metrology as m
 from views.ifu.common import get_data, kpi, page_header, show
 
+# Only the structure of the hierarchy is offered. No uncertainty is filled in:
+# every level must carry a value the laboratory can justify.
 DEFAULT_CHAIN = [
     ("Primary reference: RMP (e.g. dPCR) / primary RM", None),
-    ("Secondary calibrator / commutable RM (value transfer)", 3.0),
-    ("Manufacturer's working calibrator", 3.0),
-    ("Product calibrator (end-user kit)", 3.0),
+    ("Secondary calibrator / commutable RM (value transfer)", None),
+    ("Manufacturer's working calibrator", None),
+    ("Product calibrator (end-user kit)", None),
 ]
 
 
@@ -73,8 +75,10 @@ def render():
     # ---- 2. Budget ------------------------------------------------------
     st.subheader("2 · Uncertainty budget along the calibration hierarchy", anchor=False)
     st.markdown("Each level adds its own value-assignment uncertainty; the result of a routine measurement carries "
-                "the combined uncertainty of the chain **plus** the kit's imprecision. Edit the values to explore "
-                "how much room is left for the kit.")
+                "the combined uncertainty of the chain **plus** the kit's imprecision.")
+    st.caption("The levels below are the structure of an ISO 17511 hierarchy, not a proposal: no uncertainty is "
+               "pre-filled. Enter a value for each level you can support, and leave the others empty — empty "
+               "levels are left out of the budget rather than assumed to be zero.")
     use_derived = st.toggle("Set the RMP level to its maximum allowed value (u = f × APS)", value=True)
     rmp_default = ref["u_ref"] if use_derived else protocol_U / 2
     base = pd.DataFrame({"Level": [n for n, _ in DEFAULT_CHAIN],

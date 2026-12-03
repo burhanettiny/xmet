@@ -62,10 +62,17 @@ def render():
         q = st.select_slider("Detection probability for the LoD", [0.5, 0.9, 0.95, 0.99], value=0.95,
                              format_func=lambda v: f"{v:.0%}")
         st.markdown("##### Uncertainty of the input concentrations")
-        u_sys = st.number_input("Systematic, common to all levels (u_rel %)", 0.0, 100.0, 5.0, 0.5,
+        u_sys = st.number_input("Systematic, common to all levels (u_rel %)", 0.0, 100.0, value=None, step=0.5,
+                                placeholder="leave empty if not accounted for",
                                 help="E.g. the relative standard uncertainty of the stock value assigned by dPCR.")
-        u_rand = st.number_input("Random, per level (u_rel %)", 0.0, 100.0, 3.0, 0.5,
+        u_rand = st.number_input("Random, per level (u_rel %)", 0.0, 100.0, value=None, step=0.5,
+                                 placeholder="leave empty if not accounted for",
                                  help="E.g. serial-dilution uncertainty, independent between levels.")
+        if u_sys is None and u_rand is None:
+            st.caption("Both left empty: only the statistical uncertainty of the fit is reported, and the "
+                       "concentrations are taken as exact.")
+        u_sys = u_sys or 0.0
+        u_rand = u_rand or 0.0
         n_mc = st.select_slider("Monte Carlo trials", [500, 1000, 2000, 5000], value=1000)
 
     with right:

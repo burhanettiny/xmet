@@ -20,17 +20,24 @@ def _limits_inputs(prefix: str):
     tl = -INF
     tu = INF
     if two in ("Two-sided", "Lower limit only"):
-        tl = c[1].number_input("Lower tolerance limit TL", value=80.0, step=1.0, format="%g",
-                               key=f"{prefix}_tl")
+        tl = c[1].number_input("Lower tolerance limit TL", value=None, step=1.0, format="%g",
+                               key=f"{prefix}_tl", placeholder="from the specification")
     if two in ("Two-sided", "Upper limit only"):
-        tu = c[2].number_input("Upper tolerance limit TU", value=120.0, step=1.0, format="%g",
-                               key=f"{prefix}_tu")
-    u = c[3].number_input("Standard uncertainty u of the result", min_value=1e-9, value=5.0, step=0.5,
-                          format="%g", key=f"{prefix}_u",
+        tu = c[2].number_input("Upper tolerance limit TU", value=None, step=1.0, format="%g",
+                               key=f"{prefix}_tu", placeholder="from the specification")
+    u = c[3].number_input("Standard uncertainty u of the result", min_value=1e-9, value=None, step=0.5,
+                          format="%g", key=f"{prefix}_u", placeholder="your own u",
                           help="Standard (k = 1) uncertainty, in the same unit as the limits.")
+    if u is None or (two in ("Two-sided", "Lower limit only") and tl is None) \
+            or (two in ("Two-sided", "Upper limit only") and tu is None):
+        st.info("Enter the specification limits and the uncertainty of your result. Nothing is pre-filled: "
+                "these are properties of your own method and specification.", icon=":material/edit:")
+        return None
+    tl = -INF if tl is None else tl
+    tu = INF if tu is None else tu
     if np.isfinite(tl) and np.isfinite(tu) and tl >= tu:
         st.error("The lower tolerance limit must be below the upper limit.")
-        st.stop()
+        return None
     return tl, tu, u
 
 
@@ -75,8 +82,15 @@ def render():
 
 def _single():
     st.markdown("##### Specification and result")
-    tl, tu, u = _limits_inputs("s")
-    y = st.number_input("Measured value y", value=117.0, step=1.0, format="%g", key="s_y")
+    limits = _limits_inputs("s")
+    if limits is None:
+        return
+    tl, tu, u = limits
+    y = st.number_input("Measured value y", value=None, step=1.0, format="%g", key="s_y",
+                        placeholder="the result to be judged")
+    if y is None:
+        st.info("Enter the measured value.", icon=":material/edit:")
+        return
     st.markdown("##### Decision rule")
     mode, g = _rule_inputs(u, "s")
     a = cf.assess(y, u, tl, tu, g, mode)
@@ -155,19 +169,26 @@ def _risk():
     st.markdown("Specific risk concerns one result. **Global risk** is the risk over the whole population of "
                 "items tested, and needs a prior: what the distribution of true values looks like before "
                 "measurement.")
-    tl, tu, u = _limits_inputs("r")
+    limits = _limits_inputs("r")
+    if limits is None:
+        return
+    tl, tu, u = limits
     mode, g = _rule_inputs(u, "r")
     al, au = cf.acceptance_limits(tl, tu, u, g, mode)
     if al > au:
         st.error("The guard band is wider than the tolerance interval; no result could be accepted.")
         return
     c = st.columns(2)
-    centre = np.mean([v for v in (tl, tu) if np.isfinite(v)]) if (np.isfinite(tl) or np.isfinite(tu)) else 0.0
-    m0 = c[0].number_input("Prior mean of the production/population", value=float(centre), step=1.0, format="%g",
-                           key="r_m0")
-    s0 = c[1].number_input("Prior standard deviation", min_value=1e-9, value=float(max(u * 3, 1.0)), step=1.0,
-                           format="%g", key="r_s0",
+    m0 = c[0].number_input("Prior mean of the production/population", value=None, step=1.0, format="%g",
+                           key="r_m0", placeholder="from your own data")
+    s0 = c[1].number_input("Prior standard deviation", min_value=1e-9, value=None, step=1.0,
+                           format="%g", key="r_s0", placeholder="from your own data",
                            help="Dispersion of true values in the population, not the measurement uncertainty.")
+    if m0 is None or s0 is None:
+        st.info("Global risk depends on how the true values are distributed before measurement. That prior has "
+                "to come from your own production or survey data; it is not assumed here.",
+                icon=":material/edit:")
+        return
     try:
         gr = cf.global_risks(tl, tu, u, al, au, m0, s0)
     except ValueError as exc:
@@ -240,7 +261,10 @@ def _risk_figure(tab, g_now):
 def _batch():
     st.markdown("Assess many results at once. Upload a table with a **value** column and, optionally, a "
                 "per-result **u** column; any other columns (sample ID, laboratory, date) are kept.")
-    tl, tu, u = _limits_inputs("b")
+    limits = _limits_inputs("b")
+    if limits is None:
+        return
+    tl, tu, u = limits
     mode, g = _rule_inputs(u, "b")
     up = st.file_uploader("Results table (CSV or XLSX)", type=["csv", "xlsx"], key="b_up")
     if up is None:
@@ -280,14 +304,18 @@ def _capability():
                 "within the maximum permissible uncertainty derived from the analytical performance "
                 "specification.")
     c = st.columns(3)
-    aps = c[0].number_input("APS – maximum allowable standard uncertainty (%)", min_value=0.1, value=20.0,
-                            step=1.0, format="%g")
+    aps = c[0].number_input("APS – maximum allowable standard uncertainty (%)", min_value=0.1, value=None,
+                            step=1.0, format="%g", placeholder="agreed or state-of-the-art value")
     frac = c[1].number_input("Fraction of the APS allocated to this procedure", min_value=0.01, max_value=1.0,
                              value=1.0, step=0.05, format="%g",
                              help="Use 1.0 for the end-user result; a smaller fraction (e.g. 1/3) when the "
                                   "procedure is one level of a calibration hierarchy.")
-    um = c[2].number_input("Standard uncertainty of the procedure, u (%)", min_value=0.0, value=12.0, step=0.5,
-                           format="%g")
+    um = c[2].number_input("Standard uncertainty of the procedure, u (%)", min_value=0.0, value=None, step=0.5,
+                           format="%g", placeholder="from your validation")
+    if aps is None or um is None:
+        st.info("Enter the APS your result must meet and the uncertainty your procedure achieves.",
+                icon=":material/edit:")
+        return
     mpu = cf.mpu_from_aps(aps, frac)
     cap = cf.Capability(um, mpu)
     k = st.columns(4)

@@ -48,6 +48,19 @@ Cloud by pointing it at `app.py`; no secrets are needed.
 | Guard band | w = g·u, with g = z<sub>1−α</sub> for a target specific risk α at the acceptance limit |
 | Mismatch consequence | quantity and LoD shift by (1 + E)<sup>ΔCt</sup>, with ΔCt measured by the user |
 
+## No invented values
+
+Fields that describe the user's own system — volumes, uncertainties, partition counts, specification limits,
+measured values, priors, ΔCt — start empty and the calculation waits until they are entered. Nothing is given a
+plausible-looking default, because a default in a metrology tool is read as a recommendation. The levels of the
+ISO 17511 hierarchy are offered as structure only, with no uncertainty filled in; a level left empty is omitted
+from the budget rather than treated as zero.
+
+What does carry a default is only a modelling choice, and it is labelled where it appears: the amplification
+efficiency used when an IFU states none, the detection probability defining the LoD, the length of the 3'-end
+window, the coverage factor, and the analytical performance specification read from the uploaded A1.1.4
+workbook.
+
 ## Data protection
 
 Uploaded files are processed in memory for the current session and are not stored. Consortium data must not be

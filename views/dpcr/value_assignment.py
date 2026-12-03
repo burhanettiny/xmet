@@ -56,6 +56,9 @@ def render():
             for k, v in dpcr.demo_data().items():
                 st.session_state[f"dp_{k}"] = v
                 st.session_state.pop(f"dp_{k}_ed", None)
+            st.session_state.update(dp_v_nl=0.85, dp_u_v=2.5, dp_v_rxn=20.0, dp_v_tmp=5.0, dp_u_tmp=1.0,
+                                    dp_dil=1.0, dp_n=15000, dp_k=7500, dp_u_dil=0.5, dp_shelf=12.0,
+                                    dp_transport=1.0)
             st.session_state["dp_is_demo"] = True
             st.rerun()
         if st.button("Clear tables", icon=":material/restart_alt:", width="stretch", key="dp_clear"):
@@ -68,16 +71,30 @@ def render():
     if st.session_state.get("dp_is_demo"):
         synthetic_banner("Computer-generated partition counts and study data are loaded")
     st.markdown("##### Instrument and assay settings")
+    st.caption("Nothing here is pre-filled: every value is a property of your own system and has to be measured "
+               "or estimated by you. The partition volume in particular should be your own measured value, not "
+               "the manufacturer's nominal figure.")
     c = st.columns(6)
-    v_nl = c[0].number_input("Partition volume V (nL)", 0.0001, 100.0, 0.85, 0.01, format="%.4f",
-                             help="Use your own measured value (e.g. droplet-volume measurement), not only the "
-                                  "manufacturer's nominal value.")
-    u_v = c[1].number_input("u(V) relative (%)", 0.0, 50.0, 2.5, 0.1,
+    v_nl = c[0].number_input("Partition volume V (nL)", 0.0001, 100.0, value=None, step=0.01, format="%.4f",
+                             key="dp_v_nl", placeholder="measured")
+    u_v = c[1].number_input("u(V) relative (%)", 0.0, 50.0, value=None, step=0.1, key="dp_u_v",
+                            placeholder="required",
                             help="Systematic: it does not average out over replicates or days.")
-    v_rxn = c[2].number_input("Reaction volume (µL)", 0.1, 200.0, 20.0, 0.5)
-    v_tmp = c[3].number_input("Template volume (µL)", 0.01, 200.0, 5.0, 0.5)
-    u_tmp = c[4].number_input("u(template pipetting) (%)", 0.0, 20.0, 1.0, 0.1)
-    dil = c[5].number_input("Dilution factor", 1.0, 1e9, 1.0, 1.0, format="%g")
+    v_rxn = c[2].number_input("Reaction volume (µL)", 0.1, 200.0, value=None, step=0.5, key="dp_v_rxn",
+                              placeholder="required")
+    v_tmp = c[3].number_input("Template volume (µL)", 0.01, 200.0, value=None, step=0.5, key="dp_v_tmp",
+                              placeholder="required")
+    u_tmp = c[4].number_input("u(template pipetting) (%)", 0.0, 20.0, value=None, step=0.1, key="dp_u_tmp",
+                              placeholder="required")
+    dil = c[5].number_input("Dilution factor", 1.0, 1e9, value=1.0, step=1.0, format="%g", key="dp_dil",
+                            help="1 means the sample was measured undiluted.")
+    missing = [n for n, v in [("partition volume", v_nl), ("u(V)", u_v), ("reaction volume", v_rxn),
+                              ("template volume", v_tmp), ("u(template pipetting)", u_tmp)] if v is None]
+    if missing:
+        st.info("Enter " + ", ".join(missing) + " to compute. Values are left empty rather than given a "
+                "plausible-looking default, so that no number here is one this tool invented.",
+                icon=":material/edit:")
+        return
     st.session_state["dp_settings"] = dict(v_nl=v_nl, u_v=u_v, v_rxn=v_rxn, v_tmp=v_tmp, u_tmp=u_tmp, dil=dil)
 
     t1, t2, t3, t4 = st.tabs(["Single reaction", "Replicate reactions", "RM uncertainty budget", "Export"])
@@ -106,9 +123,16 @@ def render():
 
 def _single(v_nl, u_v, v_rxn, v_tmp, u_tmp, dil):
     c = st.columns([1, 1, 1, 2])
-    n = c[0].number_input("Accepted partitions n", 1, 10_000_000, 15000, 100)
-    k = c[1].number_input("Positive partitions k", 0, 10_000_000, 7500, 10)
-    u_dil = c[2].number_input("u(dilution) (%)", 0.0, 20.0, 0.5, 0.1)
+    n = c[0].number_input("Accepted partitions n", 1, 10_000_000, value=None, step=100, key="dp_n",
+                          placeholder="from the run")
+    k = c[1].number_input("Positive partitions k", 0, 10_000_000, value=None, step=10, key="dp_k",
+                          placeholder="from the run")
+    u_dil = c[2].number_input("u(dilution) (%)", 0.0, 20.0, value=None, step=0.1, key="dp_u_dil",
+                              placeholder="required")
+    if n is None or k is None or u_dil is None:
+        st.info("Enter the partition counts of one reaction and the uncertainty of its dilution.",
+                icon=":material/edit:")
+        return
     if k <= 0 or k >= n:
         st.error("k must be between 1 and n − 1 (no positive or all positive partitions cannot be quantified).")
         return
@@ -239,9 +263,10 @@ def _rm_budget(u_v):
     a, b = st.columns(2, gap="large")
     with a:
         st.markdown("##### Long-term stability")
-        sl = st.number_input("Shelf life (same unit as time)", 0.0, 1000.0, 12.0, 1.0)
+        sl = st.number_input("Shelf life (same unit as time)", 0.0, 1000.0, value=None, step=1.0,
+                             key="dp_shelf", placeholder="e.g. months of claimed shelf life")
         stb = _table("stability", "long-term stability data", "time (e.g. months), value")
-        rs = dpcr.stability(stb, "time", "value", sl)
+        rs = dpcr.stability(stb, "time", "value", sl) if sl is not None else None
         if rs:
             st.markdown(f"Slope {rs['slope_rel_per_unit']:+.3f} %/time unit (p = {rs['p_slope']:.3f}, "
                         f"{'significant' if rs['significant'] else 'not significant'}); "
@@ -253,9 +278,10 @@ def _rm_budget(u_v):
             _stab_plot(stb, rs)
     with b:
         st.markdown("##### Short-term (transport) stability")
-        tt = st.number_input("Transport duration (same unit as time)", 0.0, 1000.0, 1.0, 0.5)
+        tt = st.number_input("Transport duration (same unit as time)", 0.0, 1000.0, value=None, step=0.5,
+                             key="dp_transport", placeholder="e.g. weeks in transit")
         sts = _table("stability_short", "short-term stability data", "time (e.g. weeks at 37 °C), value")
-        rss = dpcr.stability(sts, "time", "value", tt)
+        rss = dpcr.stability(sts, "time", "value", tt) if tt is not None else None
         if rss:
             st.markdown(f"**u_sts = {rss['u_stab_rel']:.2f} %** for {tt:g} time units "
                         f"(slope p = {rss['p_slope']:.3f}).")
