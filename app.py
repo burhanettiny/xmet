@@ -10,6 +10,7 @@ import streamlit as st
 from xmet_wb import __app_name__
 from views import home, instructions
 from views.altnaat import selector
+from views.commutability import assessment
 from views.conformity import mpu
 from views.dpcr import value_assignment
 from views.ifu import eqa, eudamed, export, inventory, lod, methods, overview, precision, quality, target_uncertainty
@@ -35,6 +36,8 @@ P = {
                           url_path="conformity"),
     "variant": st.Page(inclusivity.render, title="Variant readiness", icon=":material/genetics:",
                        url_path="variant-readiness"),
+    "commutability": st.Page(assessment.render, title="Commutability", icon=":material/compare_arrows:",
+                             url_path="commutability"),
     "instructions": st.Page(instructions.render, title="Instructions for use", icon=":material/menu_book:",
                             url_path="instructions"),
 }
@@ -60,6 +63,7 @@ pages = {
     "Qualitative tests · A3.5.9": [P["lod-uncertainty"]],
     "Conformity · A2.5.2–A2.5.4": [P["conformity"]],
     "Rapid response · A1.5.2": [P["variant"]],
+    "Reference materials · WP3": [P["commutability"]],
     "Documentation": [P["instructions"]],
 }
 

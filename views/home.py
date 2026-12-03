@@ -24,7 +24,9 @@ MODULES = [
     ("Variant readiness", "A1.5.2 · M12", "ready", "variant",
      "In-silico inclusivity: places your own primers and probes on the sequences you upload, maps the "
      "mismatches relative to the 3' end and converts the delay into a quantity and LoD factor."),
-    ("Commutability", "WP3", "planned", None, "Difference-in-bias commutability assessment of RMs and EQA materials."),
+    ("Commutability", "WP3", "ready", "commutability",
+     "IFCC difference-in-bias assessment: Deming or Passing-Bablok regression on clinical samples, then a "
+     "three-valued verdict on each reference or EQA material."),
     ("Quantity & unit converter", "A2.2.4–A2.2.5", "planned", None,
      "Explicit conversion between copies, genome equivalents, CFU and mass with stated assumptions."),
 ]

@@ -19,7 +19,8 @@ without the user interface.
 | 4 | **LoD Uncertainty** | A3.5.9 (M26) | Probit/logit binomial GLM, LoD at any detection probability, delta-method and bootstrap intervals, Monte Carlo propagation of systematic and random uncertainty of the assigned input concentrations, Poisson limit, EP17-style empirical LoD |
 | 5 | **MPU Conformity** | A2.5.2–A2.5.4 (D5) | Conformance probability from a result and its uncertainty; guard bands from a target risk or a multiplier (simple acceptance, guarded acceptance, guarded rejection); specific and global consumer's/producer's risk with an operating-characteristic curve and risk-versus-guard-band analysis; batch assessment of uploaded results; fitness of a procedure against the MPU derived from an APS |
 | 6 | **Variant Readiness** | A1.5.2 (M12) | In-silico inclusivity: places the laboratory's own primers and probes on both strands of the sequences it uploads, maps mismatches with IUPAC handling, classifies them by distance from the 3' end, derives the implied amplicon length, and converts an experimentally determined ΔCt into the factor by which quantity and LoD shift. No sequence is built into the tool |
-| – | Planned | WP3, A2.2.4 | Commutability · quantity & unit converter |
+| 7 | **Commutability** | WP3 | IFCC difference-in-bias assessment: Deming, Passing-Bablok or least-squares regression on paired clinical samples, the prediction interval those samples define, and a three-valued verdict — commutable, inconclusive or non-commutable — on each reference or EQA material, against either that interval or a stated performance specification |
+| – | Planned | A2.2.4 | Quantity & unit converter |
 
 ## Quick start
 
@@ -88,6 +89,22 @@ sample_data/              synthetic demonstration workbook
 scripts/                  demo-data generator
 tests/                    unit tests and page smoke tests
 ```
+
+## Who it is for
+
+| | What it gives them |
+|---|---|
+| National metrology institutes | How good a reference measurement procedure has to be, derived from an analytical performance specification along an ISO 17511 hierarchy, and where further improvement stops buying anything |
+| Reference material producers (ISO 17034) | Characterisation, homogeneity, stability and the combined u_CRM from their own data, plus commutability |
+| Reference measurement laboratories | Digital-PCR value assignment with a complete budget and a Monte Carlo check |
+| EQA providers | Whether the distributed material is commutable, and how much of the between-laboratory spread the kit itself accounts for |
+| Clinical laboratories | Precision claims translated from SD of Ct into the CV of concentration; results judged against a decision limit with a stated decision rule; a manufacturer's LoD checked against their own data |
+| IVD manufacturers and regulatory affairs | State of the art from competitors' instructions for use; whether a procedure meets a maximum permissible uncertainty; an ILAC-G8 conformity statement |
+| Public-health and reference virology laboratories | Which assays still match a new variant, and what the mismatches cost in sensitivity |
+| Method developers and researchers | An LoD with an honest uncertainty; a documented, reproducible technology choice |
+
+Section 2 of the instructions for use sets this out in full. It is not for anyone who needs a diagnostic
+result: see section 1.
 
 ## Instructions for use
 

@@ -20,7 +20,71 @@ monitor a patient, nor to release a batch of product, without independent review
 Every number the Workbench produces is a consequence of the data entered into it. It does not measure
 anything, it does not consult any database, and it does not make decisions.
 
-## 2 Principle
+## 2 Who it is for
+
+The Workbench was written for people who have to put a number on how good a measurement is, and to defend
+that number. Each group below gets something different out of it.
+
+**National metrology institutes and designated institutes.** The central case. Before a reference
+measurement procedure is developed, the Workbench answers how good it has to be: from an analytical
+performance specification, through the fraction allotted to the reference, to the maximum uncertainty the
+procedure may carry along an ISO 17511 calibration hierarchy — and how much budget is then left for the
+routine kit. The sensitivity curve shows where further improvement of the reference stops buying anything,
+which is a resource decision as much as a metrological one.
+
+**Reference material producers working to ISO 17034.** Characterisation from several runs, between-unit
+homogeneity by ANOVA with the repeatability-limited floor u*bb, long- and short-term stability from the
+regression slope, and the combined u_CRM with its coverage factor — the four terms a certificate has to
+state, computed from the producer's own data and exported as a record of how the value was assigned. The
+commutability module then answers the question a certificate cannot: whether the material behaves like a
+clinical sample between two procedures.
+
+**Reference measurement laboratories, including JCTLM-listed laboratories.** Value assignment by digital
+PCR with a complete budget — counting statistics, partition volume as a systematic term that does not
+average out, pipetting and dilution — with a Monte Carlo check that the linear GUM combination is adequate.
+The replicate test shows whether the spread between wells is what partition counting alone would produce,
+or whether something else is contributing.
+
+**External quality assessment providers.** Whether the material distributed in a scheme is commutable, and
+therefore whether differences between participants using different methods mean anything. The EQA
+comparison also sets the between-laboratory dispersion observed in the field against the reproducibility
+manufacturers claim in their instructions for use, and estimates how much of the observed variability the
+kit itself accounts for.
+
+**Clinical and diagnostic laboratories.** Instructions for use state precision as a standard deviation of
+Ct. The Workbench converts it into the dispersion of concentration that the laboratory actually faces: an
+SD of 0.5 cycles is a CV of about 36 %, which is not what most readers assume. A result near a clinical
+decision limit can be judged with its uncertainty, using a stated decision rule and guard band rather than
+a bare comparison, and a manufacturer's limit of detection can be checked against the laboratory's own
+hit-rate data.
+
+**IVD manufacturers and regulatory affairs.** The IVDR requires metrological traceability of calibrator
+values where higher-order references exist, and a performance evaluation that reflects the state of the
+art. The Workbench assembles that state of the art from the instructions for use of competing products,
+shows whether a procedure's uncertainty meets a maximum permissible uncertainty, and documents the
+conformity decision rule in the form ILAC-G8 expects.
+
+**Public-health and reference virology laboratories.** When a new variant sequence appears, the variant
+readiness module answers the first question asked in a rapid response: do the assays in use still match it,
+where do the mismatches sit relative to the 3' end, and — given a delay measured in the laboratory — how
+much sensitivity is lost.
+
+**Method developers and researchers.** A limit of detection with an honest uncertainty, including the
+contribution of the uncertainty of the concentrations the dilution series was built from, which is usually
+ignored. A documented, reproducible basis for choosing between candidate technologies, with the robustness
+of that choice to the weighting made explicit.
+
+**Teaching and training.** The relationships the modules expose are hard to convey in words: that a small
+dispersion in cycles is a large dispersion in quantity, that counting precision in digital PCR is worst at
+very low and very high occupancy, that a guard band protecting one party necessarily costs the other, and
+that a mismatch at the 3' terminus is not the same kind of problem as one near the 5' end.
+
+**The XMET consortium.** Each module serves a named activity, and its export is written to be attachable to
+the corresponding deliverable. The table in section 4 gives the mapping.
+
+It is **not** for people who need a diagnostic result. See section 1.
+
+## 3 Principle
 
 Each module implements published metrological models and shows the result together with its uncertainty.
 Six modules are provided; each serves a project activity and can be used on its own.
@@ -33,10 +97,11 @@ Six modules are provided; each serves a project activity and can be used on its 
 | LoD Uncertainty | The limit of detection of a qualitative test from hit-rate data, and the uncertainty of that limit |
 | MPU Conformity | Whether a result conforms to a specification given its uncertainty, with guard bands and the resulting risks |
 | Variant Readiness | Where an assay's oligonucleotides mismatch a set of target sequences, and what that implies for the measured quantity |
+| Commutability | Whether a reference or EQA material behaves like clinical samples in the comparison of two measurement procedures (IFCC difference in bias) |
 
-The equations are given in section 9 and on the *Methods* page of the application.
+The equations are given in section 10 and on the *Methods* page of the application.
 
-## 3 What you must supply
+## 4 What you must supply
 
 The Workbench starts empty. Fields that describe a property of your own system — volumes, uncertainties,
 partition counts, specification limits, measured values, prior distributions, measured ΔCt — are **not
@@ -56,8 +121,9 @@ the analytical performance specification read from an uploaded A1.1.4 workbook.
 | LoD Uncertainty | Concentration, replicates tested and replicates detected, at three levels or more |
 | MPU Conformity | Specification limits, the result and its standard uncertainty; for global risk, a prior from your own production or survey data |
 | Variant Readiness | Your own oligonucleotide table and your own target sequences in FASTA format |
+| Commutability | Paired clinical-sample results on the two procedures (the IFCC recommendation asks for at least 30), and each material's mean result on each procedure with the uncertainty of those means |
 
-## 4 Procedure
+## 5 Procedure
 
 1. Open the module from the sidebar. The *Home* page lists all modules and the activity each one serves.
 2. Upload your file or enter your values. Where a file is expected, a blank template can be downloaded from
@@ -66,9 +132,9 @@ the analytical performance specification read from an uploaded A1.1.4 workbook.
 4. Export the analysis. Every module writes an Excel workbook containing the inputs, the derived quantities
    and the settings used, so that the calculation can be reconstructed. The IVD SoA Explorer additionally
    produces a self-contained HTML report.
-5. Record the software version (section 10) with the result.
+5. Record the software version (section 11) with the result.
 
-## 5 Interpretation
+## 6 Interpretation
 
 - An uncertainty is a standard uncertainty (k = 1) unless the screen says otherwise. Expanded uncertainties
   are labelled with their coverage factor.
@@ -79,7 +145,7 @@ the analytical performance specification read from an uploaded A1.1.4 workbook.
 - Results computed from a demonstration dataset are marked on screen with a banner. Those datasets are
   computer-generated; no value in them comes from a real kit, material or measurement.
 
-## 6 Limitations
+## 7 Limitations
 
 Read these before relying on any output.
 
@@ -109,11 +175,14 @@ Read these before relying on any output.
    yourself.
 9. **No sequences are built in.** The Workbench contains no pathogen, primer or probe sequence of any kind;
    everything analysed comes from the files you upload.
-10. **Scope of the state-of-the-art data.** Figures produced by the IVD SoA Explorer describe the
+10. **Commutability is specific.** A verdict holds only for the two procedures, the measurand and the
+    concentrations studied, and an *inconclusive* outcome is a statement about the study — too few samples
+    or too few replicates — not about the material.
+11. **Scope of the state-of-the-art data.** Figures produced by the IVD SoA Explorer describe the
     instructions for use that have been reviewed and entered, not the market as a whole. Entries that a
     second reviewer has not confirmed are preliminary and must not be cited as final.
 
-## 7 Data handling
+## 8 Data handling
 
 Uploaded files are processed in memory for the duration of the session and are not written to disk or
 transmitted anywhere. Closing or reloading the page discards them. No consortium data are contained in the
@@ -122,7 +191,7 @@ software or its repository; the only bundled dataset is a synthetic demonstratio
 If you run the Workbench on a shared or public server, anyone with access to that session can see the data
 loaded into it. For confidential material, run it locally.
 
-## 8 Verification
+## 9 Verification
 
 `tests/test_validation.py` checks the numerical core against independent implementations rather than against
 itself:
@@ -141,7 +210,7 @@ itself:
 The optimum occupancy of a digital assay is recovered as λ ≈ 1.594, in agreement with the published value.
 Run the suite with `pytest -q` after `pip install -r requirements-dev.txt`.
 
-## 9 Equations
+## 10 Equations
 
 | Quantity | Equation |
 |---|---|
@@ -158,13 +227,15 @@ Run the suite with `pytest -q` after `pip install -r requirements-dev.txt`.
 | Conformance probability | p_c = Φ((T_U − y)/u) − Φ((T_L − y)/u) |
 | Guard band | w = g · u, with g = z_(1−α) for a target specific risk α at the acceptance limit |
 | Consequence of a mismatch | quantity and LoD shift by (1 + E)^ΔCt |
+| Deming regression | b = [ (Syy − λSxx) + √((Syy − λSxx)² + 4λSxy²) ] / (2Sxy), λ = var(error y)/var(error x) |
+| Difference of a material | D = y_RM − (a + b·x_RM); u(D)² = u_y² + (b·u_x)² |
 
-## 10 Software identification and traceability
+## 11 Software identification and traceability
 
 | Item | Value |
 |---|---|
 | Name | XMET Metrology Workbench |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Repository | https://github.com/burhanettiny/xmet |
 | Licence | MIT |
 | Author | Burhanettin Yalçınkaya, TÜBİTAK UME, Bioanalysis Laboratory |
@@ -173,12 +244,12 @@ Run the suite with `pytest -q` after `pip install -r requirements-dev.txt`.
 Record the version, and where possible the commit identifier, with any result you report. A release archived
 on Zenodo carries a DOI that identifies the exact state of the code used.
 
-## 11 Reporting a problem
+## 12 Reporting a problem
 
 Open an issue in the repository, stating the module, the version, what you entered and what you expected.
 Do not attach confidential or consortium data to an issue.
 
-## 12 References
+## 13 References
 
 1. ISO 17511:2020 — In vitro diagnostic medical devices. Requirements for establishing metrological
    traceability of values assigned to calibrators, trueness control materials and human samples.
@@ -192,10 +263,11 @@ Do not attach confidential or consortium data to an issue.
 8. Braga F., Panteghini M. The utility of measurement uncertainty in medical laboratories.
    *Clin Chem Lab Med* 2020;58:1407–1413.
 
-## 13 Revision history
+## 14 Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 1.4.0 | 2026-12-03 | Commutability module added (seven modules). |
 | 1.3.0 | 2026-12-03 | First issue of these instructions. Six modules; invented default values removed; verification suite added. |
 
 ---

@@ -39,6 +39,8 @@ def test_overview_without_data():
     ("views.lodu", "lod_uncertainty", None),
     ("views.conformity", "mpu", None),
     ("views.variant", "inclusivity", None),
+    ("views.commutability", "assessment", None),
+    ("views", "instructions", None),
     ("views", "home", None),
 ])
 def test_workbench_pages(module, page, demo_key):
