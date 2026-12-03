@@ -74,12 +74,25 @@ scripts/                  demo-data generator
 tests/                    unit tests and page smoke tests
 ```
 
-## Tests
+## Tests and verification
 
 ```bash
 pip install -r requirements-dev.txt
 pytest -q
 ```
+
+`tests/test_validation.py` verifies the numerical core against independent implementations rather than against
+itself: the binomial GLM against `statsmodels` (coefficients, standard errors and deviance), the Wilson interval
+against `statsmodels.stats.proportion_confint`, the homogeneity ANOVA against `scipy.stats.f_oneway`, the
+stability regression against `statsmodels` OLS, Kendall's W against the Friedman statistic in `scipy`, and the
+conformity risks, the Ct-to-CV conversion, the chi-square interval for a standard deviation, the digital-PCR
+counting uncertainty and the delta-method interval for the LoD against Monte Carlo simulation. The
+oligonucleotide matching is checked against a brute-force scan written independently of the vectorised code,
+and the homogeneity model is checked for its ability to recover a known between-unit standard deviation.
+
+These tests confirm that the formulae are implemented correctly. Comparison against experimental reference
+data — instrument software output for digital PCR, a published probit LoD study, the worked examples of
+JCGM 106 — is a separate exercise and is still outstanding.
 
 ## References
 
