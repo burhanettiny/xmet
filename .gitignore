@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.DS_Store
+# never commit consortium workbooks – only the synthetic demo file is tracked
+*.xlsx
+!sample_data/demo_workbook.xlsx
+*.html

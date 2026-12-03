@@ -1,0 +1,210 @@
+"""Module 2 – altNAAT candidate selection (A3.5.8)."""
+
+import numpy as np
+import pandas as pd
+import streamlit as st
+
+from xmet_wb import altnaat as an
+from xmet_wb.core import charts as cc
+from views.shared import csv_button, excel_button, kpi, page_header, show, synthetic_banner
+
+
+def _init():
+    ss = st.session_state
+    ss.setdefault("alt_criteria", an.CRITERIA[["Criterion", "Weight", "Scale anchors"]].copy())
+    ss.setdefault("alt_candidates", an.CANDIDATES.copy())
+    ss.setdefault("alt_scores", {})
+
+
+def _sync_scores():
+    """Keep every rater matrix aligned with the current candidates and criteria."""
+    ss = st.session_state
+    cands = [c for c in ss.get("alt_candidates_cur", ss["alt_candidates"])["Candidate"].dropna().astype(str)
+             if c.strip()]
+    crits = [c for c in ss.get("alt_criteria_cur", ss["alt_criteria"])["Criterion"].dropna().astype(str)
+             if c.strip()]
+    for r, m in list(ss["alt_scores"].items()):
+        ss["alt_scores"][r] = m.reindex(index=cands, columns=crits)
+        ss["alt_scores"][r].index.name = "Candidate"
+    return cands, crits
+
+
+def render():
+    _init()
+    page_header("Module 2 · A3.5.8 · Alternative NAAT technologies", "altNAAT candidate selection",
+                "A transparent multi-criteria decision: partners score each candidate on anchored 1–5 scales; the "
+                "app aggregates the scores, weights them, tests whether the ranking survives other reasonable "
+                "weightings and measures how much the raters agree.")
+    with st.sidebar:
+        st.markdown("**altNAAT selector**")
+        if st.button("Load synthetic example", icon=":material/science:", width="stretch",
+                     help="Fictitious technologies A–E scored by four fictitious raters."):
+            c, r = an.demo_scores()
+            st.session_state["alt_candidates"] = c
+            st.session_state["alt_scores"] = r
+            st.session_state["alt_is_demo"] = True
+            st.session_state["alt_criteria"] = an.CRITERIA[["Criterion", "Weight", "Scale anchors"]].copy()
+            for k in [k for k in st.session_state if str(k).startswith(("alt_crit_editor", "alt_cand_editor",
+                                                                       "alt_ed_"))]:
+                st.session_state.pop(k)
+        if st.button("Reset", icon=":material/restart_alt:", width="stretch"):
+            for k in [k for k in st.session_state if str(k).startswith("alt_")]:
+                st.session_state.pop(k, None)
+            st.rerun()
+
+    if st.session_state.get("alt_is_demo"):
+        synthetic_banner("Fictitious technologies and raters are loaded")
+    t_setup, t_scores, t_results, t_export = st.tabs(["1 · Set-up", "2 · Scores", "3 · Results", "4 · Export"])
+
+    # ---- set-up -----------------------------------------------------------
+    with t_setup:
+        a, b = st.columns([3, 2], gap="large")
+        with a:
+            st.markdown("**Criteria and weights**")
+            crit = st.data_editor(st.session_state["alt_criteria"], num_rows="dynamic", hide_index=True,
+                                  width="stretch", key="alt_crit_editor",
+                                  column_config={"Weight": st.column_config.NumberColumn(min_value=0, max_value=100,
+                                                                                         step=1),
+                                                 "Scale anchors": st.column_config.TextColumn(width="large")})
+            st.session_state["alt_criteria_cur"] = crit
+            tot = pd.to_numeric(crit["Weight"], errors="coerce").sum()
+            st.caption(f"Sum of weights: {tot:g} (weights are normalised, so they need not add up to 100).")
+        with b:
+            st.markdown("**Candidates**")
+            cand = st.data_editor(st.session_state["alt_candidates"], num_rows="dynamic", hide_index=True,
+                                  width="stretch", key="alt_cand_editor")
+            st.session_state["alt_candidates_cur"] = cand
+            st.caption("Candidate list from the kick-off; add or remove as the discussion evolves.")
+    cands, crits = _sync_scores()
+    crit_cur = st.session_state["alt_criteria_cur"].dropna(subset=["Criterion"])
+    cand_cur = st.session_state["alt_candidates_cur"].dropna(subset=["Candidate"])
+    weights = pd.to_numeric(crit_cur.set_index("Criterion")["Weight"], errors="coerce").fillna(0)
+
+    # ---- scores -----------------------------------------------------------
+    with t_scores:
+        st.markdown("Enter scores here, or send each partner the Excel form and upload the returned files.")
+        c1, c2 = st.columns(2, gap="large")
+        with c1:
+            ups = st.file_uploader("Returned rater forms (.xlsx)", type=["xlsx"], accept_multiple_files=True,
+                                   key="alt_forms")
+            if ups and st.button("Import forms", icon=":material/upload:"):
+                for u in ups:
+                    try:
+                        rater, mat = an.read_rater_form(u.getvalue(), crit_cur)
+                        st.session_state["alt_scores"][rater] = mat.reindex(index=cands, columns=crits)
+                        st.toast(f"Imported {rater}")
+                    except Exception as exc:  # noqa: BLE001
+                        st.error(f"{u.name}: {exc}")
+        with c2:
+            st.download_button("Blank rater form (.xlsx)",
+                               an.rater_template(crit_cur.assign(key=crit_cur["Criterion"]), cand_cur),
+                               file_name="XMET_A3.5.8_altNAAT_scoring_form.xlsx", icon=":material/download:",
+                               mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+            new = st.text_input("Add a rater", placeholder="Name, institute")
+            if st.button("Add rater", icon=":material/person_add:", disabled=not new.strip()):
+                st.session_state["alt_scores"][new.strip()] = an.empty_matrix(cands, crits)
+                st.rerun()
+
+        raters = list(st.session_state["alt_scores"])
+        if not raters:
+            st.info("No scores yet – add a rater, import forms or load the synthetic example.",
+                    icon=":material/edit_note:")
+        else:
+            r = st.segmented_control("Rater", raters, default=raters[0], key="alt_rater")
+            if r:
+                cfg = {c: st.column_config.NumberColumn(c[:22] + ("…" if len(c) > 22 else ""), min_value=1,
+                                                        max_value=5, step=1, format="%d", help=c)
+                       for c in crits}
+                ed = st.data_editor(st.session_state["alt_scores"][r], width="stretch", column_config=cfg,
+                                    key=f"alt_ed_{r}")
+                st.session_state["alt_scores"][r] = ed
+                filled = ed.notna().to_numpy().mean() * 100 if ed.size else 0
+                d1, d2 = st.columns([3, 1])
+                d1.caption(f"{filled:.0f} % of cells scored.")
+                if d2.button("Remove rater", icon=":material/delete:", key=f"alt_rm_{r}"):
+                    st.session_state["alt_scores"].pop(r)
+                    st.rerun()
+
+    # ---- results ----------------------------------------------------------
+    scores = {k: v for k, v in st.session_state["alt_scores"].items() if v.notna().any().any()}
+    with t_results:
+        if not scores:
+            st.info("Results appear once at least one rater has entered scores.")
+        else:
+            res = _results(scores, weights)
+    with t_export:
+        if not scores:
+            st.info("Nothing to export yet.")
+        else:
+            res = res if "res" in locals() else None
+            agg = an.aggregate(scores, st.session_state.get("alt_agg", "median"))
+            ws = an.weighted_scores(agg, weights)
+            stab, prob = an.rank_stability(agg, weights, concentration=st.session_state.get("alt_conc", 20))
+            sheets = {"Ranking": ws.reset_index(), "Robustness": stab.reset_index(),
+                      "Rank_probabilities": prob.reset_index(), "Aggregated_scores": agg.reset_index(),
+                      "Criteria": crit_cur, "Candidates": cand_cur}
+            for rater, m in scores.items():
+                sheets[f"R_{rater}"[:31]] = m.reset_index()
+            excel_button(sheets, "XMET_A3.5.8_altNAAT_selection.xlsx", "Download full analysis (.xlsx)")
+            st.caption("Contains ranking, robustness, rank probabilities, aggregated and individual scores, "
+                       "criteria and candidates – suitable as the record of the selection decision.")
+
+
+def _results(scores, weights):
+    ss = st.session_state
+    c1, c2 = st.columns(2)
+    agg_m = c1.radio("Aggregate raters by", ["median", "mean"], horizontal=True, key="alt_agg",
+                     help="Median is robust to a single outlying rater.")
+    conc = c2.select_slider("Uncertainty about the weights", options=[5, 10, 20, 50, 100], value=20,
+                            key="alt_conc", format_func=lambda v: {5: "very high", 10: "high", 20: "moderate",
+                                                                   50: "low", 100: "very low"}[v],
+                            help="Dirichlet concentration of the Monte Carlo weight perturbation.")
+    agg = an.aggregate(scores, agg_m)
+    ws = an.weighted_scores(agg, weights)
+    stab, prob = an.rank_stability(agg, weights, concentration=conc)
+    rr = an.rater_rankings(scores, weights)
+    kw = an.kendall_w(rr) if len(rr) >= 2 else None
+
+    top = ws.index[0]
+    k = st.columns(4)
+    kpi(k[0], top, "Highest weighted score", f"{ws.iloc[0]['Score (0–100)']:.0f} / 100")
+    kpi(k[1], f"{stab.loc[top, 'P(rank 1) %']:.0f} %", "Probability it stays first",
+        "under perturbed weights")
+    kpi(k[2], len(scores), "Raters", f"{len(agg)} candidates · {agg.shape[1]} criteria")
+    kpi(k[3], f"{kw['W']:.2f}" if kw else "–", "Kendall's W (agreement)",
+        (f"p = {kw['p']:.3f}" if kw else "needs ≥ 2 raters"))
+    st.write("")
+
+    left, right = st.columns([1, 1], gap="large")
+    with left:
+        st.markdown("**Weighted score** (bars) with 5th–95th percentile under perturbed weights")
+        s = stab.reindex(ws.index)
+        show(cc.hbar_interval(ws.index, ws["Score (0–100)"], s["Score 5th pct"], s["Score 95th pct"],
+                              xlabel="Weighted score (0–100)", fmt=".0f"), key="alt_bar")
+    with right:
+        st.markdown("**Probability of each rank**")
+        show(cc.heatmap(prob * 100, 0, 100, fmt=".0f", text_suffix=" %", colorbar_title="%"), key="alt_prob")
+
+    st.markdown("**Aggregated scores (1–5)**")
+    show(cc.heatmap(agg.rename(columns=lambda c: c if len(c) < 26 else c[:24] + "…"), 1, 5, fmt=".1f",
+                    colorbar_title="score"), key="alt_heat")
+    with st.expander("Contribution of each criterion to the weighted score"):
+        st.dataframe(ws, width="stretch", column_config={c: st.column_config.NumberColumn(format="%.1f")
+                                                         for c in ws.columns if c != "Rank"})
+        csv_button(ws.reset_index(), "altnaat_ranking.csv")
+
+    st.markdown("**Agreement between raters**")
+    if kw:
+        txt = ("strong" if kw["W"] >= 0.7 else "moderate" if kw["W"] >= 0.5 else "weak" if kw["W"] >= 0.3
+               else "very weak")
+        st.markdown(f"Kendall's W = **{kw['W']:.2f}** ({txt} agreement; χ² = {kw['chi2']:.1f}, df = {kw['df']}, "
+                    f"p = {kw['p']:.3f}) on the rankings each rater's own scores produce.")
+        st.dataframe(rr, width="stretch", column_config={c: st.column_config.NumberColumn(format="%.1f")
+                                                         for c in rr.columns})
+        dis = an.disagreement(scores)
+        if len(dis):
+            st.markdown("Cells where raters differ by **2 points or more** – worth discussing before deciding:")
+            st.dataframe(dis, hide_index=True, width="stretch")
+    else:
+        st.caption("Add a second rater to assess agreement.")
+    return ws

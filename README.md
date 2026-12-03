@@ -1,0 +1,100 @@
+# XMET Metrology Workbench
+
+**Metrological tools for the XMET reference measurement system for infectious-disease diagnostics (25HLT01)**
+
+A modular Streamlit application developed at TÜBİTAK UME (National Metrology Institute of Türkiye), Bioanalysis
+Laboratory. Each module serves an XMET activity and produces outputs that can go directly into reports and
+deliverables. All calculations live in a pure-Python library (`xmet_wb`) with unit tests, so they can also be used
+without the user interface.
+
+## Modules
+
+| # | Module | Activity | What it does |
+|---|---|---|---|
+| 1 | **IVD SoA Explorer** | A1.1.4 (M8) | Reads the A1.1.4 IFU review workbook: harmonised LoD, imprecision as CV of concentration with confidence intervals, strain dependence, APS → target uncertainty for the RMP along the ISO 17511 hierarchy, EQA comparison, EUDAMED landscape, data-quality checks, HTML report and Excel export |
+| 2 | **altNAAT Selector** | A3.5.8 (M12) | Multi-rater, multi-criteria scoring of alternative NAAT technologies on anchored 1–5 scales; Excel rater forms; weighted ranking; Monte Carlo robustness to the weights (Dirichlet); Kendall's W; disagreement list |
+| 3 | **dPCR Value Assignment** | A1.4.7 (M20), A1.5.4 (M18), A2.2.6 (M24) | Single-reaction concentration and budget (counting, partition volume, pipetting, dilution) with GUM-S1 Monte Carlo check; replicate over-dispersion test; characterisation, homogeneity (ISO 33405 ANOVA, s_bb / u*_bb), long- and short-term stability; combined RM budget and assigned-value statement |
+| 4 | **LoD Uncertainty** | A3.5.9 (M26) | Probit/logit binomial GLM, LoD at any detection probability, delta-method and bootstrap intervals, Monte Carlo propagation of systematic and random uncertainty of the assigned input concentrations, Poisson limit, EP17-style empirical LoD |
+| 5 | **MPU Conformity** | A2.5.2–A2.5.4 (D5) | Conformance probability from a result and its uncertainty; guard bands from a target risk or a multiplier (simple acceptance, guarded acceptance, guarded rejection); specific and global consumer's/producer's risk with an operating-characteristic curve and risk-versus-guard-band analysis; batch assessment of uploaded results; fitness of a procedure against the MPU derived from an APS |
+| 6 | **Variant Readiness** | A1.5.2 (M12) | In-silico inclusivity: places the laboratory's own primers and probes on both strands of the sequences it uploads, maps mismatches with IUPAC handling, classifies them by distance from the 3' end, derives the implied amplicon length, and converts an experimentally determined ΔCt into the factor by which quantity and LoD shift. No sequence is built into the tool |
+| – | Planned | WP3, A2.2.4 | Commutability · quantity & unit converter |
+
+## Quick start
+
+```bash
+git clone https://github.com/<account>/xmet-metrology-workbench.git
+cd xmet-metrology-workbench
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Every module has a **Load synthetic example** (or **Demo**) button in the sidebar. Deploy on Streamlit Community
+Cloud by pointing it at `app.py`; no secrets are needed.
+
+## Key equations
+
+| Quantity | Equation |
+|---|---|
+| CV from SD of Ct | CV = √(exp((SD<sub>Ct</sub>·ln(1+E))²) − 1) |
+| dPCR copies per partition | λ = −ln(1 − k/n); u<sub>rel</sub>(λ) = √(p / (n(1−p))) / λ |
+| Concentration in sample | c = λ / V<sub>partition</sub> × V<sub>reaction</sub>/V<sub>template</sub> × D |
+| Between-unit homogeneity | s<sub>bb</sub> = √((MS<sub>B</sub> − MS<sub>W</sub>)/n<sub>0</sub>); u*<sub>bb</sub> = √(MS<sub>W</sub>/n<sub>0</sub>)·(2/ν<sub>W</sub>)<sup>1/4</sup> |
+| Stability | u<sub>stab</sub> = s(b<sub>1</sub>) · t<sub>shelf</sub> |
+| RM uncertainty | u<sub>CRM</sub> = √(u<sub>char</sub>² + u<sub>hom</sub>² + u<sub>lts</sub>² + u<sub>sts</sub>²) |
+| Target uncertainty | u<sub>ref</sub> ≤ f·APS; u<sub>routine</sub> ≤ √(APS² − Σu<sub>i</sub>²) |
+| LoD | P(detect) = F(a + b·log<sub>10</sub>c); LoD<sub>q</sub> = 10<sup>(F⁻¹(q) − a)/b</sup> |
+| Conformance probability | p<sub>c</sub> = Φ((T<sub>U</sub> − y)/u) − Φ((T<sub>L</sub> − y)/u) |
+| Guard band | w = g·u, with g = z<sub>1−α</sub> for a target specific risk α at the acceptance limit |
+| Mismatch consequence | quantity and LoD shift by (1 + E)<sup>ΔCt</sup>, with ΔCt measured by the user |
+
+## Data protection
+
+Uploaded files are processed in memory for the current session and are not stored. Consortium data must not be
+committed: `.gitignore` excludes all `.xlsx` files except the synthetic demo workbook.
+
+Any example data in the application are computer-generated and are labelled as such on screen wherever they are
+loaded. No figure shown by a demonstration dataset comes from a real kit, material or measurement.
+
+## Project structure
+
+```
+app.py                    entry point and navigation
+xmet_wb/                  calculation library (no Streamlit dependency)
+  core/                   metrology functions, visual system, generic charts
+  ifu/                    module 1 – workbook import, processing, checks, charts, report
+  altnaat.py              module 2
+  dpcr.py                 module 3
+  lodu.py                 module 4
+  conformity.py           module 5
+  inclusivity.py          module 6
+views/                    Streamlit pages (one package per module) and shared layout
+sample_data/              synthetic demonstration workbook
+scripts/                  demo-data generator
+tests/                    unit tests and page smoke tests
+```
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
+
+## References
+
+ISO 17511:2020 · ISO 33405:2024 / ISO Guide 35 · JCGM 100:2008 (GUM), JCGM 101:2008 (GUM-S1) and
+JCGM 106:2012 · ILAC-G8:2019 ·
+CLSI EP05-A3, EP15-A3, EP17-A2 · Sandberg S. et al., Clin Chem Lab Med 2015;53:833–835 (EFLM APS consensus) ·
+Braga F., Panteghini M., Clin Chem Lab Med 2020;58:1407–1413.
+
+## Citation and acknowledgement
+
+See `CITATION.cff`; archive releases on Zenodo for a DOI.
+
+The project 25HLT01 XMET has received funding from the European Partnership on Metrology, co-financed from the
+European Union’s Horizon Europe Research and Innovation Programme and by the Participating States.
+
+## Licence
+
+MIT – see `LICENSE`.

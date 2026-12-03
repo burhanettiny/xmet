@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "XMET Metrology Workbench"
+version: 1.1.0
+date-released: 2026-11-23
+license: MIT
+type: software
+authors:
+  - family-names: "Yalçınkaya"
+    given-names: "Burhanettin"
+    affiliation: "TÜBİTAK Ulusal Metroloji Enstitüsü (UME), Bioanalysis Laboratory, Kocaeli, Türkiye"
+keywords:
+  - metrology
+  - in vitro diagnostics
+  - measurement uncertainty
+  - analytical performance specification
+  - metrological traceability
+  - qPCR
+  - digital PCR
+  - reference materials
+  - limit of detection
+  - XMET
+abstract: >-
+  Modular Streamlit application with a tested Python library for the XMET (25HLT01) reference
+  measurement system: state of the art of nucleic-acid IVDs from their instructions for use,
+  multi-criteria selection of alternative NAAT technologies, value assignment and uncertainty
+  budgets for digital-PCR reference materials (counting statistics, partition volume,
+  homogeneity, stability) and uncertainty of limits of detection of qualitative tests.

@@ -1,0 +1,62 @@
+import streamlit as st
+
+from xmet_wb.ifu import charts as ch
+from xmet_wb.core import metrology as m
+from xmet_wb.ifu.processing import precision_by_kit
+from views.ifu.common import csv_button, get_data, page_header, show, target_filter
+
+
+def render():
+    page_header("Imprecision", "Precision",
+                "IFU precision studies report the SD of Ct. Here it is expressed as the CV of concentration – the "
+                "quantity an uncertainty budget needs – with a 95 % confidence interval from the number of replicates.")
+    p = get_data()
+    prec = p.precision
+    if prec.empty:
+        st.info("No entries in 3_Precision yet.")
+        return
+    prec = target_filter(prec, "prec_targets")
+    c1, c2 = st.columns([2, 1])
+    comps = sorted(prec["component_short"].dropna().unique())
+    sel = c1.multiselect("Precision components", comps, default=comps)
+    levels = sorted(prec["level_class"].dropna().unique())
+    lsel = c2.multiselect("Concentration level", levels, default=levels)
+    d = prec[prec["component_short"].isin(sel) & prec["level_class"].isin(lsel)]
+
+    tabs = st.tabs(["CV per kit", "SD Ct → CV", "Pooled per kit", "Table"])
+    with tabs[0]:
+        show_ci = st.toggle("Show 95 % confidence intervals", value=True)
+        show(ch.cv_dots(d, show_ci), key="cvdots")
+        st.caption(f"E = {p.efficiency:.2f} assumed where the IFU gives no efficiency. Confidence intervals use "
+                   "χ² with n − 1 degrees of freedom; for nested designs (site × day × run) the true interval is wider.")
+
+    with tabs[1]:
+        aps = st.number_input("Reference line: APS (%)", 0.0, 200.0, float(p.assumptions.get("aps") or 20), 1.0)
+        show(ch.cv_curve(d, (0.9, 1.0), aps), key="curve")
+        sd_lim = m.sd_ct_from_cv(aps, p.efficiency)
+        st.markdown(f"With E = {p.efficiency:.0%}, a CV of **{aps:g} %** corresponds to an SD of only "
+                    f"**{sd_lim:.3f} Ct**. A small Ct dispersion already implies a large concentration dispersion – "
+                    "the reason why Ct-based precision claims must be translated before being compared with an APS.")
+        cc = st.columns(3)
+        sd_in = cc[0].number_input("SD Ct", 0.0, 3.0, 0.30, 0.01)
+        e_in = cc[1].number_input("Efficiency", 0.5, 1.2, float(p.efficiency), 0.01)
+        cc[2].metric("CV of concentration", f"{m.cv_from_sd_ct(sd_in, e_in):.1f} %")
+
+    with tabs[2]:
+        pk = precision_by_kit(d)
+        st.dataframe(pk, hide_index=True, width="stretch",
+                     column_config={"Pooled SD Ct": st.column_config.NumberColumn(format="%.3f"),
+                                    "CV % (pooled)": st.column_config.NumberColumn(format="%.1f"),
+                                    "Total n": st.column_config.NumberColumn(format="%d")})
+        st.caption("Pooled SD = √(Σ(nᵢ−1)sᵢ² / Σ(nᵢ−1)) over the levels of one component; levels at different "
+                   "concentrations are pooled, so read it as a typical value.")
+        csv_button(pk, "precision_pooled.csv")
+
+    with tabs[3]:
+        cols = ["kit_id", "kit_label", "target", "component", "level", "level_class", "n", "mean_ct", "sd_ct",
+                "sd_ct_lo", "sd_ct_hi", "efficiency_used", "cv_calc", "cv_reported", "cv_used", "cv_lo", "cv_hi",
+                "cv_source", "design", "_row"]
+        st.dataframe(d[cols], hide_index=True, width="stretch",
+                     column_config={c: st.column_config.NumberColumn(format="%.2f") for c in
+                                    ["sd_ct_lo", "sd_ct_hi", "cv_calc", "cv_used", "cv_lo", "cv_hi"]} | {"_row": "Sheet row"})
+        csv_button(d[cols], "precision_entries.csv")
