@@ -65,6 +65,8 @@ st.session_state.setdefault("alt_candidates", c); st.session_state.setdefault("a
 for k, v in dpcr.demo_data().items():
     st.session_state.setdefault("dp_" + k, v)
 st.session_state.setdefault("lu_base", lodu.demo_data())
+st.session_state.update(dp_v_nl=0.85, dp_u_v=2.5, dp_v_rxn=20.0, dp_v_tmp=5.0, dp_u_tmp=1.0,
+                        dp_dil=1.0, dp_shelf=12.0, dp_transport=1.0)
 from views.altnaat import selector
 from views.dpcr import value_assignment
 from views.lodu import lod_uncertainty
