@@ -8,7 +8,7 @@ from scipy import stats
 
 from xmet_wb import conformity as cf
 from xmet_wb.core.theme import AXIS, CRITICAL, GOOD, INK2, MUTED, SERIES, SURFACE, base_layout
-from views.shared import csv_button, excel_button, kpi, page_header, show
+from views.shared import csv_button, excel_button, kpi, page_header, show, t
 
 INF = float("inf")
 
@@ -63,7 +63,7 @@ def _rule_inputs(u: float, prefix: str):
 
 
 def render():
-    page_header("Module 5 · A2.5.2–A2.5.4 · Deliverable D5", "Conformity assessment and decision rules",
+    page_header("Module 5 · A2.5.2–A2.5.4 · Deliverable D5", t("page.conformity.title"),
                 "A result that sits close to a specification limit cannot be judged without its uncertainty. "
                 "This module applies the JCGM 106 framework: conformance probability, guard bands, specific and "
                 "global risks, and whether a measurement procedure is fit for its maximum permissible uncertainty.")

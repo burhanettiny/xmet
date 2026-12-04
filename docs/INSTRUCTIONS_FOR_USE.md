@@ -99,7 +99,7 @@ Six modules are provided; each serves a project activity and can be used on its 
 | Variant Readiness | Where an assay's oligonucleotides mismatch a set of target sequences, and what that implies for the measured quantity |
 | Commutability | Whether a reference or EQA material behaves like clinical samples in the comparison of two measurement procedures (IFCC difference in bias) |
 
-The equations are given in section 10 and on the *Methods* page of the application.
+The equations are given in section 11 and on the *Methods* page of the application.
 
 ## 4 What you must supply
 
@@ -132,7 +132,7 @@ the analytical performance specification read from an uploaded A1.1.4 workbook.
 4. Export the analysis. Every module writes an Excel workbook containing the inputs, the derived quantities
    and the settings used, so that the calculation can be reconstructed. The IVD SoA Explorer additionally
    produces a self-contained HTML report.
-5. Record the software version (section 11) with the result.
+5. Record the software version (section 12) with the result.
 
 ## 6 Interpretation
 
@@ -182,7 +182,7 @@ Read these before relying on any output.
     instructions for use that have been reviewed and entered, not the market as a whole. Entries that a
     second reviewer has not confirmed are preliminary and must not be cited as final.
 
-## 8 Data handling
+## 9 Data handling
 
 Uploaded files are processed in memory for the duration of the session and are not written to disk or
 transmitted anywhere. Closing or reloading the page discards them. No consortium data are contained in the
@@ -191,7 +191,7 @@ software or its repository; the only bundled dataset is a synthetic demonstratio
 If you run the Workbench on a shared or public server, anyone with access to that session can see the data
 loaded into it. For confidential material, run it locally.
 
-## 9 Verification
+## 10 Verification
 
 `tests/test_validation.py` checks the numerical core against independent implementations rather than against
 itself:
@@ -210,7 +210,7 @@ itself:
 The optimum occupancy of a digital assay is recovered as λ ≈ 1.594, in agreement with the published value.
 Run the suite with `pytest -q` after `pip install -r requirements-dev.txt`.
 
-## 10 Equations
+## 11 Equations
 
 | Quantity | Equation |
 |---|---|
@@ -230,12 +230,12 @@ Run the suite with `pytest -q` after `pip install -r requirements-dev.txt`.
 | Deming regression | b = [ (Syy − λSxx) + √((Syy − λSxx)² + 4λSxy²) ] / (2Sxy), λ = var(error y)/var(error x) |
 | Difference of a material | D = y_RM − (a + b·x_RM); u(D)² = u_y² + (b·u_x)² |
 
-## 11 Software identification and traceability
+## 12 Software identification and traceability
 
 | Item | Value |
 |---|---|
 | Name | XMET Metrology Workbench |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Repository | https://github.com/burhanettiny/xmet |
 | Licence | MIT |
 | Author | Burhanettin Yalçınkaya, TÜBİTAK UME, Bioanalysis Laboratory |
@@ -244,12 +244,12 @@ Run the suite with `pytest -q` after `pip install -r requirements-dev.txt`.
 Record the version, and where possible the commit identifier, with any result you report. A release archived
 on Zenodo carries a DOI that identifies the exact state of the code used.
 
-## 12 Reporting a problem
+## 13 Reporting a problem
 
 Open an issue in the repository, stating the module, the version, what you entered and what you expected.
 Do not attach confidential or consortium data to an issue.
 
-## 13 References
+## 14 References
 
 1. ISO 17511:2020 — In vitro diagnostic medical devices. Requirements for establishing metrological
    traceability of values assigned to calibrators, trueness control materials and human samples.
@@ -263,10 +263,11 @@ Do not attach confidential or consortium data to an issue.
 8. Braga F., Panteghini M. The utility of measurement uncertainty in medical laboratories.
    *Clin Chem Lab Med* 2020;58:1407–1413.
 
-## 14 Revision history
+## 15 Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 1.5.0 | 2026-12-04 | Quantity converter added (eight modules); interface available in nine languages. |
 | 1.4.0 | 2026-12-03 | Commutability module added (seven modules). |
 | 1.3.0 | 2026-12-03 | First issue of these instructions. Six modules; invented default values removed; verification suite added. |
 

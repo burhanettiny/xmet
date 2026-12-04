@@ -10,7 +10,7 @@ import streamlit as st
 from xmet_wb import dpcr
 from xmet_wb.core import charts as cc
 from xmet_wb.core.theme import CRITICAL, INK2, MUTED, SERIES, SURFACE, base_layout
-from views.shared import excel_button, kpi, page_header, show, synthetic_banner
+from views.shared import excel_button, kpi, page_header, show, synthetic_banner, t
 
 SCHEMAS = {
     "replicates": pd.DataFrame({"well": pd.Series(dtype=str), "k": pd.Series(dtype=float),
@@ -46,13 +46,13 @@ def _table(name: str, label: str, help_text: str):
 
 
 def render():
-    page_header("Module 3 · A1.4.7 · A1.5.4 · A2.2.6", "dPCR value assignment & RM uncertainty budget",
+    page_header("Module 3 · A1.4.7 · A1.5.4 · A2.2.6", t("page.dpcr.title"),
                 "From partition counts to an assigned copy-number concentration with a complete uncertainty budget: "
                 "counting statistics, partition volume, pipetting and dilution, then characterisation, homogeneity "
                 "and stability of the reference material.")
     with st.sidebar:
         st.markdown("**dPCR value assignment**")
-        if st.button("Load synthetic example", icon=":material/science:", width="stretch", key="dp_demo"):
+        if st.button(t("common.demo"), icon=":material/science:", width="stretch", key="dp_demo"):
             for k, v in dpcr.demo_data().items():
                 st.session_state[f"dp_{k}"] = v
                 st.session_state.pop(f"dp_{k}_ed", None)
@@ -61,7 +61,7 @@ def render():
                                     dp_transport=1.0)
             st.session_state["dp_is_demo"] = True
             st.rerun()
-        if st.button("Clear tables", icon=":material/restart_alt:", width="stretch", key="dp_clear"):
+        if st.button(t("common.clear"), icon=":material/restart_alt:", width="stretch", key="dp_clear"):
             st.session_state["dp_is_demo"] = False
             for k in SCHEMAS:
                 st.session_state[f"dp_{k}"] = SCHEMAS[k].copy()

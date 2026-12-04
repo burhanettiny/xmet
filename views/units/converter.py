@@ -5,7 +5,7 @@ import streamlit as st
 
 from xmet_wb import units as un
 from xmet_wb.core.theme import CRITICAL, GOOD, SERIES
-from views.shared import csv_button, kpi, page_header
+from views.shared import csv_button, kpi, page_header, t
 
 BASIS_NOTE = {
     "exact": ("Exact", GOOD,
@@ -24,7 +24,7 @@ BASIS_NOTE = {
 
 
 def render():
-    page_header("Module 8 · A2.2.4 · A2.2.5", "Quantity nomenclature and unit conversion",
+    page_header("Module 8 · A2.2.4 · A2.2.5", t("page.units.title"),
                 "The same material can be reported in copies, in mass, in amount of substance, in genome "
                 "equivalents, in colony-forming units or in International Units. Those conversions are not "
                 "all of the same kind: some are exact, some rest on a convention, some need a property of "

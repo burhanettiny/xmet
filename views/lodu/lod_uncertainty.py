@@ -9,7 +9,7 @@ import streamlit as st
 
 from xmet_wb import lodu
 from xmet_wb.core.theme import CRITICAL, INK2, MUTED, SERIES, SURFACE, base_layout
-from views.shared import excel_button, kpi, page_header, show, synthetic_banner
+from views.shared import excel_button, kpi, page_header, show, synthetic_banner, t
 
 SCHEMA = pd.DataFrame({"conc": pd.Series(dtype=float), "n": pd.Series(dtype=float), "k": pd.Series(dtype=float)})
 
@@ -20,7 +20,7 @@ def _analyse(df_json: str, link, q, u_sys, u_rand, n_mc):
 
 
 def render():
-    page_header("Module 4 · A3.5.9 · Qualitative tests and altNAATs", "LoD and its uncertainty",
+    page_header("Module 4 · A3.5.9 · Qualitative tests and altNAATs", t("page.lodu.title"),
                 "Detection probability is modelled against log concentration. Besides the usual statistical "
                 "interval, the uncertainty of the concentrations themselves – typically assigned by dPCR – is "
                 "propagated into the LoD, separating a systematic part common to all levels from random "
@@ -28,7 +28,7 @@ def render():
     st.session_state.setdefault("lu_base", SCHEMA.copy())
     with st.sidebar:
         st.markdown("**LoD uncertainty**")
-        if st.button("Load synthetic example", icon=":material/science:", width="stretch", key="lu_demo"):
+        if st.button(t("common.demo"), icon=":material/science:", width="stretch", key="lu_demo"):
             st.session_state["lu_base"] = lodu.demo_data()
             st.session_state["lu_is_demo"] = True
             st.session_state.pop("lu_ed", None)

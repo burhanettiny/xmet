@@ -7,7 +7,7 @@ import streamlit as st
 
 from xmet_wb import inclusivity as inc
 from xmet_wb.core.theme import CRITICAL, GOOD, INK2, MUTED, SERIES, SURFACE, base_layout, empty_figure
-from views.shared import csv_button, excel_button, kpi, page_header, show
+from views.shared import csv_button, excel_button, kpi, page_header, show, t
 
 CAT_COLOUR = {
     "Perfect match": GOOD,
@@ -29,7 +29,7 @@ def _run(oligo_records, seq_items, max_mm, win):
 
 
 def render():
-    page_header("Module 6 · A1.5.2 · Rapid response", "Variant readiness – in-silico inclusivity",
+    page_header("Module 6 · A1.5.2 · Rapid response", t("page.variant.title"),
                 "When a new variant sequence appears, which assays would still detect it? Upload your own "
                 "oligonucleotides and the sequences you want to test; the module places each oligo on both "
                 "strands, maps the mismatches and reports where they fall relative to the 3' end.")

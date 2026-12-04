@@ -6,6 +6,16 @@ import pandas as pd
 import streamlit as st
 
 from xmet_wb import __app_name__, __version__
+from xmet_wb.i18n import LANGUAGES, translate
+
+
+def lang() -> str:
+    """The language chosen in the sidebar, English until one is chosen."""
+    return st.session_state.get("lang", "en")
+
+
+def t(key: str, **fmt) -> str:
+    return translate(key, lang(), **fmt)
 
 CSS = """
 <style>
@@ -63,19 +73,24 @@ def brand_sidebar():
     with st.sidebar:
         st.markdown(f"<div class='sidebar-brand'>{__app_name__}</div>"
                     "<div class='sidebar-sub'>XMET 25HLT01 · TÜBİTAK UME</div>", unsafe_allow_html=True)
+        codes = list(LANGUAGES)
+        st.selectbox(t("common.language"), codes, key="lang",
+                     index=codes.index(lang()) if lang() in codes else 0,
+                     format_func=lambda c: LANGUAGES[c][0],
+                     help=" · ".join(f"{LANGUAGES[c][0]}: {LANGUAGES[c][2]}" for c in codes))
+        st.caption(t("common.language_note"))
+        st.divider()
 
 
 def sidebar_footer():
     with st.sidebar:
         st.divider()
-        st.caption(f"v{__version__} · Uploaded data stay in your browser session.")
+        st.caption(f"v{__version__} · {t('common.session_note')}")
 
 
-def synthetic_banner(what: str = "The data shown are synthetic"):
+def synthetic_banner(what: str = ""):
     """Standing, visible notice whenever the figures on screen are not real data."""
-    st.warning(f"{what} – generated only to demonstrate the interface. "
-               "No value here comes from a real kit, material or measurement.",
-               icon=":material/science:")
+    st.warning(t("common.synthetic"), icon=":material/science:")
 
 
 def excel_button(sheets: dict, name: str, label: str = "Download workbook (.xlsx)"):

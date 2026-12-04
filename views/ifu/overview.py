@@ -1,6 +1,6 @@
 import streamlit as st
 
-from views.shared import synthetic_banner
+from views.shared import synthetic_banner, t
 
 from xmet_wb.ifu import charts as ch
 from xmet_wb.ifu.processing import pathogen_summary
@@ -9,7 +9,7 @@ from views.ifu.common import ifu_sidebar, checks_for, get_data, kpi, page_header
 
 
 def render():
-    page_header("XMET · A1.1.4 · IVD instructions-for-use review", "State-of-the-art overview",
+    page_header("XMET · A1.1.4 · IVD instructions-for-use review", t("page.ifu.title"),
                 "What the reviewed IFUs tell us about the performance of commercial nucleic-acid tests – and "
                 "what this implies for the target uncertainty of the reference measurement procedures.")
     if "file_bytes" not in st.session_state:

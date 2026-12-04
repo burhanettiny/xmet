@@ -16,7 +16,7 @@ from xmet_wb.ifu.quality import run_checks
 ROOT = Path(__file__).resolve().parents[2]
 DEMO = ROOT / "sample_data" / "demo_workbook.xlsx"
 
-from views.shared import CSS, PLOT_CONFIG, csv_button, kpi, page_header, show  # noqa: F401
+from views.shared import CSS, PLOT_CONFIG, csv_button, kpi, page_header, show, t  # noqa: F401
 
 # ---------------------------------------------------------------------------
 # Data loading
@@ -45,18 +45,18 @@ def ifu_sidebar():
             st.session_state["file_bytes"] = up.getvalue()
             st.session_state["file_name"] = up.name
         c1, c2 = st.columns(2)
-        if c1.button("Demo", width="stretch", icon=":material/science:", key="ifu_demo",
+        if c1.button(t("common.demo_short"), width="stretch", icon=":material/science:", key="ifu_demo",
                      help="Load a synthetic workbook (fictitious kits) to explore the module."):
             st.session_state["file_bytes"] = DEMO.read_bytes()
             st.session_state["file_name"] = "demo_workbook.xlsx (synthetic)"
-        if c2.button("Clear", width="stretch", icon=":material/close:", key="ifu_clear",
+        if c2.button(t("common.clear"), width="stretch", icon=":material/close:", key="ifu_clear",
                      disabled="file_bytes" not in st.session_state):
             for k in ("file_bytes", "file_name"):
                 st.session_state.pop(k, None)
             st.rerun()
         if "file_bytes" in st.session_state:
             st.caption(f"Loaded: **{st.session_state['file_name']}**")
-        st.markdown("**Analysis settings**")
+        st.markdown(f"**{t('common.settings')}**")
         st.session_state.setdefault("efficiency", 1.00)
         st.slider("Default amplification efficiency E", 0.80, 1.05, key="efficiency", step=0.01,
                   help="Used to convert SD of Ct into CV of concentration when the IFU does not state the "

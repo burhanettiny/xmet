@@ -106,6 +106,17 @@ tests/                    unit tests and page smoke tests
 Section 2 of the instructions for use sets this out in full. It is not for anyone who needs a diagnostic
 result: see section 1.
 
+## Languages
+
+The interface is translated into the working languages of the partner institutes — English, German, French,
+Turkish, Korean, Slovenian, Swedish, Italian and Spanish — and the language is chosen in the sidebar.
+Translations live in `locales/*.json`; adding a language means adding one file, and a missing phrase falls
+back to English.
+
+Method explanations, the instructions for use and **the contents of every exported file** stay in English, so
+that a report means the same thing in every institute and spreadsheets from different partners remain
+comparable.
+
 ## Instructions for use
 
 `docs/INSTRUCTIONS_FOR_USE.md` is the user document: intended use, what you must supply, how to read the

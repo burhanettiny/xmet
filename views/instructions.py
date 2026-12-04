@@ -5,13 +5,13 @@ from pathlib import Path
 import streamlit as st
 
 from xmet_wb import __version__
-from views.shared import page_header
+from views.shared import page_header, t
 
 DOC = Path(__file__).resolve().parents[1] / "docs" / "INSTRUCTIONS_FOR_USE.md"
 
 
 def render():
-    page_header("Documentation", "Instructions for use",
+    page_header("Documentation", t("page.instructions.title"),
                 "What the Workbench is for, what you must supply, how to read the results, and — the part "
                 "worth reading first — what it does not do.")
     if not DOC.exists():

@@ -7,7 +7,7 @@ import streamlit as st
 
 from xmet_wb import commutability as cm
 from xmet_wb.core.theme import CRITICAL, GOOD, INK2, MUTED, SERIES, SURFACE, base_layout, empty_figure
-from views.shared import csv_button, excel_button, kpi, page_header, show, synthetic_banner
+from views.shared import csv_button, excel_button, kpi, page_header, show, synthetic_banner, t
 
 CLIN = pd.DataFrame({"sample": pd.Series(dtype=str), "x": pd.Series(dtype=float), "y": pd.Series(dtype=float)})
 MATS = pd.DataFrame({"name": pd.Series(dtype=str), "x": pd.Series(dtype=float), "y": pd.Series(dtype=float),
@@ -39,14 +39,14 @@ def _table(key: str, schema: pd.DataFrame, label: str, help_text: str):
 
 
 def render():
-    page_header("Module 7 · WP3", "Commutability of reference and EQA materials",
+    page_header("Module 7 · WP3", t("page.commutability.title"),
                 "A material is commutable between two measurement procedures when it behaves, in the "
                 "comparison of those procedures, like the clinical samples it stands in for. The IFCC "
                 "difference-in-bias approach: fit the clinical samples, then ask whether the material's "
                 "difference from that line is within what clinical samples themselves show.")
     with st.sidebar:
         st.markdown("**Commutability**")
-        if st.button("Load synthetic example", icon=":material/science:", width="stretch", key="cm_demo"):
+        if st.button(t("common.demo"), icon=":material/science:", width="stretch", key="cm_demo"):
             c, m = cm.demo_data()
             st.session_state["cm_clin"] = c
             st.session_state["cm_mats"] = m
@@ -54,7 +54,7 @@ def render():
                 st.session_state.pop(k, None)
             st.session_state["cm_is_demo"] = True
             st.rerun()
-        if st.button("Clear", icon=":material/restart_alt:", width="stretch", key="cm_clear"):
+        if st.button(t("common.clear"), icon=":material/restart_alt:", width="stretch", key="cm_clear"):
             for k in [k for k in st.session_state if str(k).startswith("cm_")]:
                 st.session_state.pop(k, None)
             st.rerun()

@@ -6,7 +6,7 @@ import streamlit as st
 
 from xmet_wb import altnaat as an
 from xmet_wb.core import charts as cc
-from views.shared import csv_button, excel_button, kpi, page_header, show, synthetic_banner
+from views.shared import csv_button, excel_button, kpi, page_header, show, synthetic_banner, t
 
 
 def _init():
@@ -31,13 +31,13 @@ def _sync_scores():
 
 def render():
     _init()
-    page_header("Module 2 · A3.5.8 · Alternative NAAT technologies", "altNAAT candidate selection",
+    page_header("Module 2 · A3.5.8 · Alternative NAAT technologies", t("page.altnaat.title"),
                 "A transparent multi-criteria decision: partners score each candidate on anchored 1–5 scales; the "
                 "app aggregates the scores, weights them, tests whether the ranking survives other reasonable "
                 "weightings and measures how much the raters agree.")
     with st.sidebar:
         st.markdown("**altNAAT selector**")
-        if st.button("Load synthetic example", icon=":material/science:", width="stretch",
+        if st.button(t("common.demo"), icon=":material/science:", width="stretch",
                      help="Fictitious technologies A–E scored by four fictitious raters."):
             c, r = an.demo_scores()
             st.session_state["alt_candidates"] = c
@@ -47,7 +47,7 @@ def render():
             for k in [k for k in st.session_state if str(k).startswith(("alt_crit_editor", "alt_cand_editor",
                                                                        "alt_ed_"))]:
                 st.session_state.pop(k)
-        if st.button("Reset", icon=":material/restart_alt:", width="stretch"):
+        if st.button(t("common.reset"), icon=":material/restart_alt:", width="stretch"):
             for k in [k for k in st.session_state if str(k).startswith("alt_")]:
                 st.session_state.pop(k, None)
             st.rerun()
