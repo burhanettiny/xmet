@@ -265,7 +265,7 @@ Run the suite with `pytest -q` after `pip install -r requirements-dev.txt`.
 | Item | Value |
 |---|---|
 | Name | XMET Metrology Workbench |
-| Version | 1.5.0 |
+| Version | 1.6.0 |
 | Repository | https://github.com/burhanettiny/xmet |
 | Licence | MIT |
 | Author | Burhanettin Yalçınkaya, TÜBİTAK UME, Bioanalysis Laboratory |
@@ -297,6 +297,7 @@ Do not attach confidential or consortium data to an issue.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.6.0 | 2026-12-04 | Gapped alignment in the variant module; value-assignment report for dPCR; decision record for the altNAAT selector. |
 | 1.5.0 | 2026-12-04 | Quantity converter added (eight modules); interface available in nine languages. |
 | 1.4.0 | 2026-12-03 | Commutability module added (seven modules). |
 | 1.3.0 | 2026-12-03 | First issue of these instructions. Six modules; invented default values removed; verification suite added. |

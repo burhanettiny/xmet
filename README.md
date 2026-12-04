@@ -14,11 +14,11 @@ without the user interface.
 | # | Module | Activity | What it does |
 |---|---|---|---|
 | 1 | **IVD SoA Explorer** | A1.1.4 (M8) | Reads the A1.1.4 IFU review workbook: harmonised LoD, imprecision as CV of concentration with confidence intervals, strain dependence, APS → target uncertainty for the RMP along the ISO 17511 hierarchy, EQA comparison, EUDAMED landscape, data-quality checks, HTML report and Excel export |
-| 2 | **altNAAT Selector** | A3.5.8 (M12) | Multi-rater, multi-criteria scoring of alternative NAAT technologies on anchored 1–5 scales; Excel rater forms; weighted ranking; Monte Carlo robustness to the weights (Dirichlet); Kendall's W; disagreement list |
-| 3 | **dPCR Value Assignment** | A1.4.7 (M20), A1.5.4 (M18), A2.2.6 (M24) | Single-reaction concentration and budget (counting, partition volume, pipetting, dilution) with GUM-S1 Monte Carlo check; replicate over-dispersion test; characterisation, homogeneity (ISO 33405 ANOVA, s_bb / u*_bb), long- and short-term stability; combined RM budget and assigned-value statement |
+| 2 | **altNAAT Selector** | A3.5.8 (M12) | Multi-rater, multi-criteria scoring of alternative NAAT technologies on anchored 1–5 scales; Excel rater forms; weighted ranking; Monte Carlo robustness to the weights (Dirichlet); Kendall's W; disagreement list; decision record as a self-contained HTML file carrying the decision, the reasoning, the weights it rested on and every individual score |
+| 3 | **dPCR Value Assignment** | A1.4.7 (M20), A1.5.4 (M18), A2.2.6 (M24) | Single-reaction concentration and budget (counting, partition volume, pipetting, dilution) with GUM-S1 Monte Carlo check; replicate over-dispersion test; characterisation, homogeneity (ISO 33405 ANOVA, s_bb / u*_bb), long- and short-term stability; combined RM budget and assigned-value statement rounded to its uncertainty; value-assignment report as a self-contained HTML file |
 | 4 | **LoD Uncertainty** | A3.5.9 (M26) | Probit/logit binomial GLM, LoD at any detection probability, delta-method and bootstrap intervals, Monte Carlo propagation of systematic and random uncertainty of the assigned input concentrations, Poisson limit, EP17-style empirical LoD |
 | 5 | **MPU Conformity** | A2.5.2–A2.5.4 (D5) | Conformance probability from a result and its uncertainty; guard bands from a target risk or a multiplier (simple acceptance, guarded acceptance, guarded rejection); specific and global consumer's/producer's risk with an operating-characteristic curve and risk-versus-guard-band analysis; batch assessment of uploaded results; fitness of a procedure against the MPU derived from an APS |
-| 6 | **Variant Readiness** | A1.5.2 (M12) | In-silico inclusivity: places the laboratory's own primers and probes on both strands of the sequences it uploads, maps mismatches with IUPAC handling, classifies them by distance from the 3' end, derives the implied amplicon length, and converts an experimentally determined ΔCt into the factor by which quantity and LoD shift. No sequence is built into the tool |
+| 6 | **Variant Readiness** | A1.5.2 (M12) | In-silico inclusivity: places the laboratory's own primers and probes on both strands of the sequences it uploads, maps mismatches with IUPAC handling, classifies them by distance from the 3' end, optionally resolves insertions and deletions with a semi-global alignment, derives the implied amplicon length, and converts an experimentally determined ΔCt into the factor by which quantity and LoD shift. No sequence is built into the tool |
 | 7 | **Commutability** | WP3 | IFCC difference-in-bias assessment: Deming, Passing-Bablok or least-squares regression on paired clinical samples, the prediction interval those samples define, and a three-valued verdict — commutable, inconclusive or non-commutable — on each reference or EQA material, against either that interval or a stated performance specification |
 | 8 | **Quantity Converter** | A2.2.4–A2.2.5 | Conversion between copies, mass, amount of substance, genome equivalents, CFU and IU, reporting every step and whether it is exact, a convention or material-specific; the workflow from sample through extraction to one reaction, with recovery stated rather than assumed; a measurand-name builder in the system–component–kind form; and a refusal to convert infectivity units |
 
@@ -77,13 +77,17 @@ loaded. No figure shown by a demonstration dataset comes from a real kit, materi
 ```
 app.py                    entry point and navigation
 xmet_wb/                  calculation library (no Streamlit dependency)
-  core/                   metrology functions, visual system, generic charts
+  core/                   metrology functions, visual system, generic charts, shared report shell
+  i18n.py                 translation lookup with English fallback
   ifu/                    module 1 – workbook import, processing, checks, charts, report
-  altnaat.py              module 2
-  dpcr.py                 module 3
+  altnaat.py              module 2, with altnaat_report.py for the decision record
+  dpcr.py                 module 3, with dpcr_report.py for the value-assignment report
   lodu.py                 module 4
   conformity.py           module 5
   inclusivity.py          module 6
+  commutability.py        module 7
+  units.py                module 8
+locales/                  one JSON catalogue per language
 views/                    Streamlit pages (one package per module) and shared layout
 sample_data/              synthetic demonstration workbook
 scripts/                  demo-data generator
