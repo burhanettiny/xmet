@@ -130,8 +130,13 @@ the analytical performance specification read from an uploaded A1.1.4 workbook.
    the module.
 3. Read the result together with the uncertainty and the caveats shown beside it.
 4. Export the analysis. Every module writes an Excel workbook containing the inputs, the derived quantities
-   and the settings used, so that the calculation can be reconstructed. The IVD SoA Explorer additionally
-   produces a self-contained HTML report.
+   and the settings used, so that the calculation can be reconstructed. The IVD SoA Explorer and the dPCR
+   value assignment additionally produce a self-contained HTML report: one file that carries its own
+   stylesheet, logo and figures, opens without a network connection and prints to PDF, so it can be attached
+   to a certificate or a deliverable. The dPCR report sets out the settings, the study behind each
+   uncertainty component, the budget and the data the numbers came from, and states the assigned value
+   rounded to the uncertainty rather than past it. Report contents are in English whatever language the
+   interface is in.
 5. Record the software version (section 12) with the result.
 
 ## 6 Interpretation

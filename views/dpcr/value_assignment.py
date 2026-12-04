@@ -7,8 +7,9 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from xmet_wb import dpcr
+from xmet_wb import dpcr, dpcr_report
 from xmet_wb.core import charts as cc
+from xmet_wb.core import metrology as m
 from xmet_wb.core.theme import CRITICAL, INK2, MUTED, SERIES, SURFACE, base_layout
 from views.shared import excel_button, kpi, page_header, show, synthetic_banner, t
 
@@ -103,7 +104,7 @@ def render():
     with t2:
         rep_res = _replicates(v_nl, v_rxn, v_tmp, dil)
     with t3:
-        budget, statement = _rm_budget(u_v)
+        budget, statement, ctx = _rm_budget(u_v)
     with t4:
         sheets = {"Settings": pd.DataFrame(st.session_state["dp_settings"].items(), columns=["Setting", "Value"])}
         if rep_res and rep_res.get("N", 0) >= 2:
@@ -117,6 +118,31 @@ def render():
             if statement:
                 sheets["Statement"] = pd.DataFrame({"Assigned value": [statement]})
         excel_button(sheets, "XMET_dPCR_value_assignment.xlsx", "Download value-assignment record (.xlsx)")
+
+        st.markdown("##### Report")
+        st.caption("A single self-contained HTML file: the settings, the studies behind each uncertainty "
+                   "component, the budget, the figures and the data they were computed from. It opens "
+                   "without a network connection and prints to PDF, so it can be attached to a certificate "
+                   "or a deliverable. The contents are in English whatever language the interface is in.")
+        rc1, rc2 = st.columns(2)
+        material = rc1.text_input("Material or batch identifier", key="dp_material",
+                                  placeholder="e.g. UME CRM 1312, batch 03")
+        operator = rc2.text_input("Prepared by", key="dp_operator", placeholder="name and institute")
+        if budget is None:
+            st.info("Fill in at least one study block on the previous tab to produce a report.",
+                    icon=":material/description:")
+        else:
+            data = {n: d for n, d in sheets.items() if n not in ("Settings", "RM_budget", "Statement")}
+            report = dpcr_report.to_html(
+                settings=st.session_state["dp_settings"], budget=budget, statement=statement,
+                k=ctx.get("k", 2.0), characterisation=ctx.get("characterisation"),
+                homogeneity=ctx.get("homogeneity"), stability=ctx.get("stability"),
+                short_stability=ctx.get("short_stability"), replicates=rep_res,
+                figures=ctx.get("figures"), data=data, material=material, operator=operator,
+                synthetic=bool(st.session_state.get("dp_is_demo")))
+            st.download_button("Download value-assignment report (.html)", report.encode("utf-8"),
+                               file_name="XMET_dPCR_value_assignment_report.html", mime="text/html",
+                               icon=":material/download:", width="stretch")
 
 
 # ---------------------------------------------------------------------------
@@ -231,6 +257,8 @@ def _replicates(v_nl, v_rxn, v_tmp, dil):
 
 
 def _rm_budget(u_v):
+    ctx: dict = {}
+    figs: list = []
     st.markdown("Each block is optional – fill in what applies to your material. Values may be in any "
                 "concentration unit as long as each table is internally consistent; results are relative.")
     comps = {}
@@ -245,6 +273,7 @@ def _rm_budget(u_v):
                         f"**{rc['u_char_rel']:.2f} %** = s(run means)/√p. Within-run CV {rc['cv_within_rel']:.2f} %, "
                         f"between-run CV {rc['cv_between_rel']:.2f} %.")
             comps["Characterisation – statistical"] = rc["u_char_rel"]
+            ctx["characterisation"] = rc
             if u_v:
                 comps["Characterisation – partition volume (systematic)"] = u_v
             extra = st.number_input("Other systematic terms in value assignment (%)", 0.0, 50.0, 0.0, 0.1,
@@ -259,7 +288,8 @@ def _rm_budget(u_v):
             st.markdown(f"ANOVA: F = {rh['F']:.2f} (p = {rh['p']:.3f}); s_bb = {rh['s_bb_rel']:.2f} %, "
                         f"u*_bb = {rh['u_star_rel']:.2f} % → **u_hom = {rh['u_hom_rel']:.2f} %** ({rh['basis']}).")
             comps["Homogeneity (between-unit)"] = rh["u_hom_rel"]
-            _hom_plot(hm, rh)
+            ctx["homogeneity"] = rh
+            figs.append(("Between-unit homogeneity", _hom_plot(hm, rh)))
     a, b = st.columns(2, gap="large")
     with a:
         st.markdown("##### Long-term stability")
@@ -275,7 +305,8 @@ def _rm_budget(u_v):
                 st.warning("Significant trend – shorten the shelf life or correct the value for degradation.",
                            icon=":material/trending_down:")
             comps["Long-term stability"] = rs["u_stab_rel"]
-            _stab_plot(stb, rs)
+            ctx["stability"] = rs
+            figs.append(("Long-term stability", _stab_plot(stb, rs)))
     with b:
         st.markdown("##### Short-term (transport) stability")
         tt = st.number_input("Transport duration (same unit as time)", 0.0, 1000.0, value=None, step=0.5,
@@ -286,19 +317,23 @@ def _rm_budget(u_v):
             st.markdown(f"**u_sts = {rss['u_stab_rel']:.2f} %** for {tt:g} time units "
                         f"(slope p = {rss['p_slope']:.3f}).")
             comps["Short-term stability"] = rss["u_stab_rel"]
+            ctx["short_stability"] = rss
 
     st.divider()
     st.markdown("##### Combined budget")
     if not comps:
         st.info("Enter data in at least one block, or load the synthetic example from the sidebar.")
-        return None, None
+        return None, None, ctx
     kf = st.radio("Coverage factor", [2.0, 3.0], horizontal=True, format_func=lambda v: f"k = {v:g}")
+    ctx["k"] = kf
     bud = dpcr.rm_budget(comps, kf)
     x, y = st.columns([3, 2], gap="large")
     with x:
         parts = bud.iloc[:-2]
-        show(cc.hbar_interval(parts["Component"], parts["u_rel (%)"], xlabel="Relative standard uncertainty (%)",
-                              fmt=".2f"), key="dp_rmbud")
+        bfig = cc.hbar_interval(parts["Component"], parts["u_rel (%)"],
+                                xlabel="Relative standard uncertainty (%)", fmt=".2f")
+        figs.insert(0, ("Uncertainty components", bfig))
+        show(bfig, key="dp_rmbud")
     with y:
         st.dataframe(bud, hide_index=True, width="stretch",
                      column_config={"u_rel (%)": st.column_config.NumberColumn(format="%.2f"),
@@ -306,12 +341,13 @@ def _rm_budget(u_v):
         u = float(bud.iloc[-2]["u_rel (%)"])
         if rc:
             U_abs = rc["value"] * kf * u / 100
-            statement = f"{rc['value']:,.4g} ± {U_abs:,.2g} (k = {kf:g}; U_rel = {kf * u:.1f} %)"
+            statement = m.format_result(rc["value"], U_abs, kf, u)
             st.success(f"Assigned value: **{statement}**", icon=":material/verified:")
         target = 20.0
         st.caption(f"XMET target for dPCR RMPs: expanded uncertainty < {target:g} %. "
                    + ("This budget meets it." if kf * u < target else "This budget does not meet it."))
-    return bud, statement
+    ctx['figures'] = figs
+    return bud, statement, ctx
 
 
 def _hom_plot(df, rh):
@@ -324,7 +360,9 @@ def _hom_plot(df, rh):
                              marker=dict(color=SERIES[1], symbol="line-ew-open", size=18, line=dict(width=3))))
     fig.add_hline(y=rh["grand_mean"], line=dict(color=INK2, width=1))
     fig.update_yaxes(title="value")
-    show(base_layout(fig, None, height=300), key="dp_homplot")
+    fig = base_layout(fig, None, height=300)
+    show(fig, key="dp_homplot")
+    return fig
 
 
 def _stab_plot(df, rs):
@@ -339,7 +377,9 @@ def _stab_plot(df, rs):
                   annotation_position="top left")
     fig.update_xaxes(title="time")
     fig.update_yaxes(title="value")
-    show(base_layout(fig, None, height=300), key="dp_stabplot")
+    fig = base_layout(fig, None, height=300)
+    show(fig, key="dp_stabplot")
+    return fig
 
 
 __all__ = ["render", "math"]

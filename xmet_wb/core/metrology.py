@@ -178,3 +178,22 @@ def fold_range(values) -> float:
     if arr.size < 2:
         return math.nan
     return float(arr.max() / arr.min())
+
+
+def format_result(value: float, U: float, k: float, u_rel: float | None = None) -> str:
+    """Write a value with its expanded uncertainty the way a certificate does.
+
+    The uncertainty is rounded to two significant figures and the value to the
+    same decimal place, so the pair cannot claim a precision the uncertainty
+    does not support (JCGM 100, 7.2.6).
+    """
+    if not np.isfinite(value) or not np.isfinite(U) or U <= 0:
+        return f"{value:,.4g}"
+    exp = int(np.floor(np.log10(abs(U)))) - 1          # place of the 2nd significant digit of U
+    U_r = round(U, -exp)
+    v_r = round(value, -exp)
+    dec = max(0, -exp)
+    txt = f"{v_r:,.{dec}f} ± {U_r:,.{dec}f} (k = {k:g}"
+    if u_rel is not None and np.isfinite(u_rel):
+        txt += f"; U_rel = {k * u_rel:.1f} %"
+    return txt + ")"
