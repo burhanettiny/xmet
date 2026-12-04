@@ -182,6 +182,24 @@ Read these before relying on any output.
     instructions for use that have been reviewed and entered, not the market as a whole. Entries that a
     second reviewer has not confirmed are preliminary and must not be cited as final.
 
+## 8 Languages
+
+The interface is available in the working languages of the partner institutes: English, German, French,
+Turkish, Korean, Slovenian, Swedish, Italian and Spanish. Choose one in the sidebar; the choice lasts for
+the session.
+
+Three things stay in English on purpose:
+
+* the explanations of the methods, which use terms that are standard in English in metrology and would lose
+  precision in translation;
+* these instructions;
+* **the contents of every exported file**. A report produced in Ljubljana and read in Seoul has to mean the
+  same thing, and a spreadsheet whose column headings change with the author's interface setting cannot be
+  compared with another. Exports are therefore always in English, whatever language the interface is in.
+
+A translation that is missing a phrase falls back to English rather than showing a blank, so a partially
+translated interface stays readable.
+
 ## 9 Data handling
 
 Uploaded files are processed in memory for the duration of the session and are not written to disk or
