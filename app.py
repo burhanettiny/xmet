@@ -15,6 +15,7 @@ from views.conformity import mpu
 from views.dpcr import value_assignment
 from views.ifu import eqa, eudamed, export, inventory, lod, methods, overview, precision, quality, target_uncertainty
 from views.lodu import lod_uncertainty
+from views.units import converter
 from views.variant import inclusivity
 from views.shared import CSS, brand_sidebar, sidebar_footer
 
@@ -38,6 +39,8 @@ P = {
                        url_path="variant-readiness"),
     "commutability": st.Page(assessment.render, title="Commutability", icon=":material/compare_arrows:",
                              url_path="commutability"),
+    "units": st.Page(converter.render, title="Quantity converter", icon=":material/swap_horiz:",
+                     url_path="quantity-converter"),
     "instructions": st.Page(instructions.render, title="Instructions for use", icon=":material/menu_book:",
                             url_path="instructions"),
 }
@@ -64,6 +67,7 @@ pages = {
     "Conformity · A2.5.2–A2.5.4": [P["conformity"]],
     "Rapid response · A1.5.2": [P["variant"]],
     "Reference materials · WP3": [P["commutability"]],
+    "Nomenclature · A2.2.4–A2.2.5": [P["units"]],
     "Documentation": [P["instructions"]],
 }
 

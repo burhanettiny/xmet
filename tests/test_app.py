@@ -40,6 +40,7 @@ def test_overview_without_data():
     ("views.conformity", "mpu", None),
     ("views.variant", "inclusivity", None),
     ("views.commutability", "assessment", None),
+    ("views.units", "converter", None),
     ("views", "instructions", None),
     ("views", "home", None),
 ])

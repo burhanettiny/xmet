@@ -20,7 +20,7 @@ without the user interface.
 | 5 | **MPU Conformity** | A2.5.2–A2.5.4 (D5) | Conformance probability from a result and its uncertainty; guard bands from a target risk or a multiplier (simple acceptance, guarded acceptance, guarded rejection); specific and global consumer's/producer's risk with an operating-characteristic curve and risk-versus-guard-band analysis; batch assessment of uploaded results; fitness of a procedure against the MPU derived from an APS |
 | 6 | **Variant Readiness** | A1.5.2 (M12) | In-silico inclusivity: places the laboratory's own primers and probes on both strands of the sequences it uploads, maps mismatches with IUPAC handling, classifies them by distance from the 3' end, derives the implied amplicon length, and converts an experimentally determined ΔCt into the factor by which quantity and LoD shift. No sequence is built into the tool |
 | 7 | **Commutability** | WP3 | IFCC difference-in-bias assessment: Deming, Passing-Bablok or least-squares regression on paired clinical samples, the prediction interval those samples define, and a three-valued verdict — commutable, inconclusive or non-commutable — on each reference or EQA material, against either that interval or a stated performance specification |
-| – | Planned | A2.2.4 | Quantity & unit converter |
+| 8 | **Quantity Converter** | A2.2.4–A2.2.5 | Conversion between copies, mass, amount of substance, genome equivalents, CFU and IU, reporting every step and whether it is exact, a convention or material-specific; the workflow from sample through extraction to one reaction, with recovery stated rather than assumed; a measurand-name builder in the system–component–kind form; and a refusal to convert infectivity units |
 
 ## Quick start
 

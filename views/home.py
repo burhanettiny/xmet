@@ -27,8 +27,9 @@ MODULES = [
     ("Commutability", "WP3", "ready", "commutability",
      "IFCC difference-in-bias assessment: Deming or Passing-Bablok regression on clinical samples, then a "
      "three-valued verdict on each reference or EQA material."),
-    ("Quantity & unit converter", "A2.2.4–A2.2.5", "planned", None,
-     "Explicit conversion between copies, genome equivalents, CFU and mass with stated assumptions."),
+    ("Quantity Converter", "A2.2.4–A2.2.5", "ready", "units",
+     "Conversion between copies, mass, amount of substance, genome equivalents, CFU and IU, with every "
+     "step and what it rests on made explicit — and a refusal where no conversion exists."),
 ]
 
 
