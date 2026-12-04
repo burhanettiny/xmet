@@ -150,3 +150,71 @@ def test_template_is_a_workbook_without_sequences():
     ws = wb["Oligos"]
     assert [ws.cell(4, j).value for j in range(1, 5)] == ["assay", "name", "role", "sequence"]
     assert all(ws.cell(r, 4).value is None for r in range(5, 20))
+
+
+# --- gapped alignment -------------------------------------------------------
+
+_F = "GGTCAATTCCGGATACTTAGC"
+_FLANK = "ACGT" * 15
+
+
+def _oligo_table():
+    return inc.parse_oligos(pd.DataFrame({"assay": ["A"], "name": ["F"],
+                                          "role": ["forward"], "sequence": [_F]}))
+
+
+@pytest.mark.parametrize("name,seq,gaps,span", [
+    ("exact", _FLANK + _F + _FLANK, 0, len(_F)),
+    ("deletion", _FLANK + _F[:10] + _F[11:] + _FLANK, 1, len(_F) - 1),
+    ("insertion", _FLANK + _F[:10] + "A" + _F[10:] + _FLANK, 1, len(_F) + 1),
+])
+def test_gapped_alignment_resolves_single_indels(name, seq, gaps, span):
+    g = inc.align_gapped(_F, seq)
+    assert g["found"] and g["strand"] == "+"
+    assert (g["mismatches"], g["gaps"], g["span"]) == (0, gaps, span)
+    assert g["start"] == len(_FLANK)
+
+
+def test_gapped_alignment_reports_the_plus_strand_start_on_the_minus_strand():
+    core = _F[:10] + _F[11:]
+    seq = _FLANK + inc.revcomp(core) + _FLANK
+    g = inc.align_gapped(_F, seq)
+    assert g["strand"] == "-" and g["gaps"] == 1
+    assert g["start"] == len(_FLANK)
+    assert seq[g["start"]:g["start"] + g["span"]] == inc.revcomp(core)
+
+
+def test_gapped_alignment_agrees_with_the_ungapped_scan_when_there_is_no_indel():
+    seq = _FLANK + _F[:5] + "A" + _F[6:] + _FLANK      # one substitution
+    h = inc.find_oligo(_F, seq)
+    g = inc.align_gapped(_F, seq)
+    assert g["gaps"] == 0
+    assert (g["mismatches"], g["start"]) == (h.mismatches, h.start)
+
+
+def test_an_indel_is_not_found_without_the_option_and_is_resolved_with_it():
+    seqs = {"indel": _FLANK + _F[:10] + _F[11:] + _FLANK}
+    plain = inc.analyse(_oligo_table(), seqs)
+    assert plain.loc[0, "Category"] == "Not found"
+    resolved = inc.analyse(_oligo_table(), seqs, resolve_indels=True)
+    assert resolved.loc[0, "Category"] == "Insertion or deletion"
+    assert (resolved.loc[0, "Mismatches"], resolved.loc[0, "Gaps"]) == (0, 1)
+
+
+def test_resolving_indels_leaves_a_clean_match_untouched():
+    seqs = {"ok": _FLANK + _F + _FLANK}
+    a = inc.analyse(_oligo_table(), seqs)
+    b = inc.analyse(_oligo_table(), seqs, resolve_indels=True)
+    assert a.loc[0, "Category"] == b.loc[0, "Category"] == "Perfect match"
+    assert b.loc[0, "Gaps"] == 0
+
+
+def test_an_indel_counts_as_an_affected_oligo_in_the_roll_up():
+    seqs = {"indel": _FLANK + _F[:10] + _F[11:] + _FLANK}
+    roll = inc.assay_rollup(inc.analyse(_oligo_table(), seqs, resolve_indels=True), seqs)
+    assert roll.loc[0, "Worst category"] == "Insertion or deletion"
+    assert roll.loc[0, "Oligos affected"] == 1
+
+
+def test_gapped_alignment_declines_an_empty_target():
+    assert inc.align_gapped(_F, "") == {"found": False}

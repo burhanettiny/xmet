@@ -15,15 +15,16 @@ CAT_COLOUR = {
     "Mismatch in the last 5 nt": SERIES[1],
     "Mismatch present": SERIES[1],
     "3'-terminal mismatch": CRITICAL,
+    "Insertion or deletion": SERIES[6],
     "Not found": MUTED,
 }
 
 
 @st.cache_data(show_spinner="Matching oligonucleotides against the sequences…")
-def _run(oligo_records, seq_items, max_mm, win):
+def _run(oligo_records, seq_items, max_mm, win, indels=False):
     oligos = pd.DataFrame(oligo_records)
     seqs = dict(seq_items)
-    res = inc.analyse(oligos, seqs, max_mm, win)
+    res = inc.analyse(oligos, seqs, max_mm, win, resolve_indels=indels)
     roll = inc.assay_rollup(res, seqs)
     return res, roll
 
@@ -49,6 +50,11 @@ def render():
         max_mm = st.slider("Report as 'not found' above this many mismatches", 2, 12, 6,
                            help="An ungapped scan cannot resolve insertions or deletions inside a binding "
                                 "site; such targets exceed the limit and are reported as not found.")
+        indels = st.toggle("Resolve insertions and deletions", value=False,
+                           help="Re-examines only the placements the ungapped scan could not make, with a "
+                                "semi-global alignment that allows gaps. An indel inside the binding site is "
+                                "then reported as such instead of as a failure. Slower, because the "
+                                "alignment is run for every unresolved oligo and sequence.")
         win = st.slider("Length of the 3'-end window (nt)", 2, 10, 5,
                         help="A mismatch inside this window, but not at the terminal base, is reported "
                              "separately because it impairs extension without abolishing it.")
@@ -76,7 +82,7 @@ def render():
             key = k if k not in seqs else f"{k} [{f.name}]"
             seqs[key] = v
 
-    results, roll = _run(oligos.to_dict("records"), tuple(seqs.items()), max_mm, win)
+    results, roll = _run(oligos.to_dict("records"), tuple(seqs.items()), max_mm, win, indels)
 
     t1, t2, t3, t4 = st.tabs(["Inclusivity", "Oligo detail", "All results", "Consequence & export"])
     with t1:
@@ -123,9 +129,17 @@ Each oligo is slid along both strands of each target and the placement with the 
 is reported. IUPAC ambiguity codes are honoured on both sides; a position where the target is
 ambiguous and the oligo is not is counted as ambiguous, not as a mismatch.
 
-The scan is **ungapped**, so an insertion or deletion inside a binding site is not resolved: those
-targets exceed the mismatch limit and appear as *not found*. Treat such cases as requiring a
-manual alignment rather than as evidence of non-detection.
+The scan is **ungapped** by default, so an insertion or deletion inside a binding site is not
+resolved: those targets exceed the mismatch limit and appear as *not found*. Treat such cases as
+requiring a manual alignment rather than as evidence of non-detection.
+
+Switching on **Resolve insertions and deletions** re-examines exactly those placements — and only
+those — with a semi-global Needleman-Wunsch alignment in which end gaps on the target are free, so
+every base of the oligo has to be placed somewhere while the oligo itself may sit anywhere. The
+alignment minimises a cost of 1 per mismatched base and 1.5 per inserted or deleted base, and the
+result is reported as *insertion or deletion* with the number of gapped bases. The gap cost is a
+convention chosen so that a single indel is preferred to two substitutions, not a measured
+quantity; a placement that depends on it should be inspected by eye.
 
 A mismatch is classified by where it sits in a primer, because the 3' end is what the polymerase
 extends from: a terminal mismatch is the most damaging, a mismatch inside the last few bases is

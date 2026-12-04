@@ -167,10 +167,14 @@ Read these before relying on any output.
    not as the precision at any one level.
 6. **Global risk** requires a prior distribution of true values. The result is as uncertain as that prior,
    which the Workbench does not estimate for you.
-7. **Oligonucleotide matching is ungapped.** An insertion or deletion inside a binding site is not resolved;
-   such a target exceeds the mismatch limit and is reported as "not found". That is a prompt for manual
-   alignment, not evidence of non-detection. The module also does not model thermodynamics: it reports where
-   mismatches sit, not what they will do.
+7. **Oligonucleotide matching is ungapped unless you ask for more.** By default an insertion or deletion
+   inside a binding site is not resolved: the target exceeds the mismatch limit and is reported as "not
+   found", which is a prompt for manual alignment rather than evidence of non-detection. Switching on
+   *Resolve insertions and deletions* re-examines exactly those cases with a semi-global alignment that
+   allows gaps, and reports them as an indel with the number of bases inserted or deleted. The alignment
+   minimises a cost of 1 per mismatch and 1.5 per gap; it is not a thermodynamic model, and the gap cost is
+   a convention, not a measured quantity. Either way the module reports where mismatches sit, not what they
+   will do.
 8. **ΔCt is never predicted.** The consequence of a mismatch is computed from a delay you have measured
    yourself.
 9. **No sequences are built in.** The Workbench contains no pathogen, primer or probe sequence of any kind;

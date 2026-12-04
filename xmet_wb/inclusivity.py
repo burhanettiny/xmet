@@ -7,12 +7,15 @@ This module contains no sequences of its own. The laboratory supplies both its
 own primers and probes and the target sequences it wants to test against; the
 module does the matching, maps the mismatches and reports the consequence.
 
-Matching is ungapped: each oligonucleotide is slid along both strands of each
-target and the position with the fewest mismatches is reported. Insertions and
-deletions inside a binding site are therefore not resolved, and such targets
-appear as "not found" when they exceed the mismatch limit. IUPAC ambiguity
-codes are honoured on both sides; a position where the target is ambiguous and
-the oligonucleotide is not is counted as ambiguous rather than as a mismatch.
+Matching is ungapped by default: each oligonucleotide is slid along both
+strands of each target and the position with the fewest mismatches is
+reported. A target whose binding site carries an insertion or a deletion then
+exceeds the mismatch limit and is reported as not found. Switching on the
+gapped alignment re-examines exactly those cases with a semi-global
+Needleman-Wunsch alignment, so an indel is resolved and reported as such
+instead of being hidden among the failures. IUPAC ambiguity codes are honoured
+on both sides; a position where the target is ambiguous and the
+oligonucleotide is not is counted as ambiguous rather than as a mismatch.
 """
 
 from __future__ import annotations
@@ -43,6 +46,7 @@ CATEGORIES = [
     "Mismatch away from the 3' end",
     "Mismatch in the last 5 nt",
     "3'-terminal mismatch",
+    "Insertion or deletion",
     "Not found",
 ]
 PROBE_CATEGORIES = ["Perfect match", "Mismatch present", "Not found"]
@@ -228,6 +232,67 @@ def find_oligo(oligo: str, target: str, max_mismatches: int = 6) -> Hit:
     return Hit(strand, int(start), int(mm), amb, positions, mm <= max_mismatches)
 
 
+def align_gapped(oligo: str, target: str, gap_cost: float = 1.5) -> dict:
+    """Semi-global alignment of the whole oligo to a substring of the target.
+
+    End gaps on the target are free, so the oligonucleotide may sit anywhere,
+    while every one of its bases has to be placed. Returns the best placement
+    on either strand together with the numbers of mismatched bases and of
+    inserted or deleted ones. Cost: 1 per mismatch, ``gap_cost`` per gap. The
+    start is reported on the plus strand, as for the ungapped scan.
+    """
+    o = encode(oligo)
+    L = o.size
+    if L == 0 or not target:
+        return {"found": False}
+    best = None
+    for strand, seq in (("+", target), ("-", revcomp(target))):
+        t = encode(seq)
+        n = t.size
+        if n == 0:
+            continue
+        D = np.empty((L + 1, n + 1), dtype=np.float64)
+        D[0] = 0.0                                   # free start on the target
+        idx = np.arange(n + 1, dtype=np.float64)
+        for i in range(1, L + 1):
+            prev = D[i - 1]
+            row = np.empty(n + 1, dtype=np.float64)
+            row[0] = i * gap_cost
+            sub = np.where((t & o[i - 1]) != 0, 0.0, 1.0)
+            row[1:] = np.minimum(prev[:-1] + sub, prev[1:] + gap_cost)
+            # gaps in the oligo: row[j] = min_k<=j (row[k] + (j - k) * gap_cost)
+            run = np.minimum.accumulate(row - idx * gap_cost) + idx * gap_cost
+            D[i] = np.minimum(row, run)
+        j_end = int(np.argmin(D[L]))
+        if best is None or D[L, j_end] < best[0]:
+            best = (float(D[L, j_end]), strand, j_end, D, seq)
+    if best is None:
+        return {"found": False}
+    cost, strand, j_end, D, seq = best
+    mism, gaps, positions = 0, 0, []
+    i, j = L, j_end
+    while i > 0:
+        here = D[i, j]
+        if j > 0 and abs(here - (D[i, j - 1] + gap_cost)) < 1e-9:
+            gaps += 1                                 # a base of the target skipped
+            j -= 1
+            continue
+        if j > 0:
+            c = 0.0 if (IUPAC.get(seq[j - 1], 0) & IUPAC.get(oligo[i - 1], 0)) else 1.0
+            if abs(here - (D[i - 1, j - 1] + c)) < 1e-9:
+                if c:
+                    mism += 1
+                    positions.append(i)
+                i, j = i - 1, j - 1
+                continue
+        gaps += 1                                     # a base of the oligo unplaced
+        i -= 1
+    span = j_end - j
+    start = j if strand == "+" else len(target) - j_end
+    return {"found": True, "strand": strand, "cost": cost, "mismatches": mism, "gaps": gaps,
+            "positions": tuple(sorted(positions)), "start": int(start), "span": int(span)}
+
+
 def classify(hit: Hit, oligo_len: int, role: str, three_prime_window: int = 5) -> str:
     if not hit.found:
         return "Not found"
@@ -249,19 +314,32 @@ def classify(hit: Hit, oligo_len: int, role: str, three_prime_window: int = 5) -
 # ---------------------------------------------------------------------------
 
 def analyse(oligos: pd.DataFrame, sequences: dict[str, str], max_mismatches: int = 6,
-            three_prime_window: int = 5) -> pd.DataFrame:
-    """One row per oligo x target sequence."""
+            three_prime_window: int = 5, resolve_indels: bool = False,
+            gap_cost: float = 1.5) -> pd.DataFrame:
+    """One row per oligo x target sequence.
+
+    With ``resolve_indels`` the placements the ungapped scan could not make are
+    re-examined with a gapped alignment, so an insertion or deletion inside the
+    binding site is reported as such instead of as a failure.
+    """
     rows = []
     for _, o in oligos.iterrows():
         L = len(o["sequence"])
         for name, seq in sequences.items():
             h = find_oligo(o["sequence"], seq, max_mismatches)
             cat = classify(h, L, o["role"], three_prime_window)
+            gaps = 0
+            if resolve_indels and cat == "Not found":
+                g = align_gapped(o["sequence"], seq, gap_cost)
+                if g.get("found") and g["gaps"] > 0 and g["mismatches"] <= max_mismatches:
+                    h = Hit(g["strand"], g["start"], g["mismatches"], 0, g["positions"], True)
+                    gaps = g["gaps"]
+                    cat = "Insertion or deletion"
             rows.append({
                 "Assay": o["assay"], "Oligo": o["name"], "Role": o["role"], "Length": L,
                 "Sequence": name, "Strand": h.strand if h.found else "",
                 "Start (plus strand)": h.start + 1 if h.found and h.start >= 0 else np.nan,
-                "Mismatches": h.mismatches, "Ambiguous positions": h.ambiguous,
+                "Mismatches": h.mismatches, "Gaps": gaps, "Ambiguous positions": h.ambiguous,
                 "Mismatch positions (5'->3')": ", ".join(str(p) for p in h.positions),
                 "Distance of worst mismatch from 3' end": (L - max(h.positions)) if h.positions else np.nan,
                 "Category": cat,
@@ -294,7 +372,7 @@ def assay_rollup(results: pd.DataFrame, sequences: dict[str, str]) -> pd.DataFra
                     amp = np.nan
         rows.append({
             "Assay": assay, "Sequence": seqname, "Worst category": worst,
-            "Oligos affected": int((d["Mismatches"] > 0).sum()),
+            "Oligos affected": int(((d["Mismatches"] > 0) | (d.get("Gaps", 0) > 0)).sum()),
             "Total mismatches": int(d["Mismatches"].sum()),
             "Amplicon length (nt)": amp,
             "Detail": "; ".join(f"{r_['Oligo']}: {r_['Mismatches']}" for _, r_ in d.iterrows()),
