@@ -5,6 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from xmet_wb import altnaat as an
+from xmet_wb import altnaat_report as ar
 from xmet_wb.core import charts as cc
 from views.shared import csv_button, excel_button, kpi, page_header, show, synthetic_banner, t
 
@@ -147,7 +148,41 @@ def render():
                 sheets[f"R_{rater}"[:31]] = m.reset_index()
             excel_button(sheets, "XMET_A3.5.8_altNAAT_selection.xlsx", "Download full analysis (.xlsx)")
             st.caption("Contains ranking, robustness, rank probabilities, aggregated and individual scores, "
-                       "criteria and candidates – suitable as the record of the selection decision.")
+                       "criteria and candidates – the data behind the selection.")
+
+            st.markdown("##### Decision record")
+            st.caption("A score is evidence for a decision, not the decision. Write down what was decided "
+                       "and why, and the record carries both: the reasoning, the criteria and weights it "
+                       "rested on, how far the ranking survives a change in those weights, where the raters "
+                       "disagreed, and every individual score. A single self-contained HTML file that opens "
+                       "without a network connection and prints to PDF. Its contents are in English "
+                       "whatever language the interface is in.")
+            d1, d2 = st.columns(2)
+            decision = d1.text_input("Decision taken", key="alt_decision",
+                                     placeholder="e.g. Technology E is taken forward to the feasibility study")
+            taken_by = d2.text_input("Taken by", key="alt_takenby",
+                                     placeholder="names, roles or the body that decided")
+            occasion = d1.text_input("Occasion", key="alt_occasion",
+                                     placeholder="e.g. WP3 meeting, 14 January 2027")
+            author = d2.text_input("Record prepared by", key="alt_author", placeholder="name and institute")
+            rationale = st.text_area("Reasoning", key="alt_rationale", height=120,
+                                     placeholder="Why this candidate, what was traded away, and what would "
+                                                 "have to change for the decision to be revisited.")
+            if not decision:
+                st.caption("Leaving the decision empty is allowed: the record then says plainly that none "
+                           "was taken, rather than letting the ranking stand in for one.")
+            rr = an.rater_rankings(scores, weights)
+            record = ar.to_html(
+                ranking=ws, stability=stab, probabilities=prob, aggregated=agg,
+                criteria=crit_cur, candidates=cand_cur, rater_rankings=rr if len(rr) else None,
+                kendall=an.kendall_w(rr) if len(rr) >= 2 else None, disagreement=an.disagreement(scores),
+                scores=scores, aggregation=st.session_state.get("alt_agg", "median"),
+                concentration=st.session_state.get("alt_conc", 20), decision=decision,
+                rationale=rationale, taken_by=taken_by, occasion=occasion, author=author,
+                synthetic=bool(st.session_state.get("alt_is_demo")))
+            st.download_button("Download decision record (.html)", record.encode("utf-8"),
+                               file_name="XMET_A3.5.8_altNAAT_decision_record.html", mime="text/html",
+                               icon=":material/download:", width="stretch")
 
 
 def _results(scores, weights):

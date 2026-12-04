@@ -87,3 +87,65 @@ def test_a_result_is_rounded_to_the_uncertainty_not_past_it(value, U, expected):
 def test_a_result_with_no_usable_uncertainty_is_printed_on_its_own():
     assert format_result(42.0, 0.0, 2.0) == "42"
     assert format_result(42.0, float("nan"), 2.0) == "42"
+
+
+# --- module 2 decision record ----------------------------------------------
+
+from xmet_wb import altnaat as an, altnaat_report as ar  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def selection():
+    cands, scores = an.demo_scores()
+    crit = an.CRITERIA[["Criterion", "Weight", "Scale anchors"]]
+    w = crit.set_index("Criterion")["Weight"]
+    agg = an.aggregate(scores)
+    ws = an.weighted_scores(agg, w)
+    stab, prob = an.rank_stability(agg, w)
+    rr = an.rater_rankings(scores, w)
+    return dict(ranking=ws, stability=stab, probabilities=prob, aggregated=agg, criteria=crit,
+                candidates=cands, rater_rankings=rr, kendall=an.kendall_w(rr),
+                disagreement=an.disagreement(scores), scores=scores)
+
+
+def test_the_decision_record_carries_the_grounds_not_only_the_winner(selection):
+    h = ar.to_html(**selection, decision="Technology E goes forward",
+                   rationale="It leads on sensitivity and is obtainable within budget.",
+                   taken_by="WP3 partners", occasion="meeting of 14 January 2027")
+    assert "Technology E goes forward" in h
+    assert "obtainable within budget" in h
+    assert "WP3 partners" in h and "14 January 2027" in h
+    for heading in ("Criteria and weights", "Ranking", "Robustness of the ranking",
+                    "Agreement between raters", "Method"):
+        assert f">{heading}<" in h
+    for rater in selection["scores"]:
+        assert f"Scores · {rater}" in h
+
+
+def test_a_record_without_a_decision_says_so_rather_than_implying_one(selection):
+    h = ar.to_html(**selection)
+    assert "No decision was recorded" in h
+    assert "evidence for a decision, not the decision itself" in h
+
+
+def test_the_narrative_reports_a_fragile_ranking_as_fragile(selection):
+    firm = selection["stability"].copy()
+    top = selection["ranking"].index[0]
+    firm.loc[top, "P(rank 1) %"] = 95.0
+    assert "does not depend on the exact weights" in " ".join(
+        ar.narrative(selection["ranking"], firm, selection["kendall"], 4, 0))
+    shaky = selection["stability"].copy()
+    shaky.loc[top, "P(rank 1) %"] = 35.0
+    assert "not robust" in " ".join(
+        ar.narrative(selection["ranking"], shaky, selection["kendall"], 4, 0))
+
+
+def test_a_single_rater_is_reported_as_one_persons_judgement(selection):
+    txt = " ".join(ar.narrative(selection["ranking"], selection["stability"], None, 1, 0))
+    assert "one person's judgement" in txt
+
+
+def test_the_decision_record_is_self_contained(selection):
+    h = ar.to_html(**selection)
+    assert h.startswith("<!DOCTYPE html>") and "src=\"http" not in h
+    assert "data:image/png;base64," in h
