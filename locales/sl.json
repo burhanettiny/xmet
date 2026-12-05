@@ -32,7 +32,7 @@
   "home.available": "Na voljo",
   "home.planned": "Načrtovano",
   "home.open": "Odpri",
-  "home.footer": "Naloženi podatki se obdelujejo v pomnilniku samo za čas seje. Preden se zanesete na katerikoli rezultat, preberite navodila za uporabo.",
+  "home.footer": "Preden se zanesete na katerikoli rezultat, preberite navodila za uporabo.",
   "module.ifu.name": "Pregled stanja tehnike IVD",
   "module.ifu.desc": "Stanje tehnike komercialnih testov iz njihovih navodil za uporabo: poenotene meje zaznavnosti, preciznost in ciljna negotovost referenčnega merilnega postopka.",
   "module.altnaat.name": "Izbira altNAAT",
@@ -71,5 +71,6 @@
   "page.variant.title": "Pripravljenost na različice – in-silico vključenost",
   "page.commutability.title": "Komutabilnost referenčnih materialov in materialov EQA",
   "page.units.title": "Nomenklatura veličin in pretvorba enot",
-  "page.instructions.title": "Navodila za uporabo"
+  "page.instructions.title": "Navodila za uporabo",
+  "home.privacy": "**Kam gredo vaši podatki.** Naložene datoteke se obdelajo v pomnilniku strežnika, na katerem teče ta aplikacija, in se ob zaprtju strani zavržejo; ne shranjujejo se. Na skupni ali javni namestitvi ta strežnik ni vaš, zato za zaupno ali neobjavljeno gradivo poženite orodje na svojem računalniku — kako, piše v repozitoriju in navodilih za uporabo."
 }

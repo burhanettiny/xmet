@@ -32,7 +32,7 @@
   "home.available": "Available",
   "home.planned": "Planned",
   "home.open": "Open",
-  "home.footer": "Uploaded data are processed in memory for the session only. Read the instructions for use before relying on any output.",
+  "home.footer": "Read the instructions for use before relying on any output.",
   "module.ifu.name": "IVD SoA Explorer",
   "module.ifu.desc": "State of the art of commercial tests from their instructions for use: harmonised limits of detection, imprecision, and the target uncertainty of a reference measurement procedure.",
   "module.altnaat.name": "altNAAT Selector",
@@ -71,5 +71,6 @@
   "page.variant.title": "Variant readiness – in-silico inclusivity",
   "page.commutability.title": "Commutability of reference and EQA materials",
   "page.units.title": "Quantity nomenclature and unit conversion",
-  "page.instructions.title": "Instructions for use"
+  "page.instructions.title": "Instructions for use",
+  "home.privacy": "**Where your data goes.** Files you upload are processed in the memory of the server running this app and are discarded when you close the page; they are not stored. On a shared or public instance that server is not yours, so for confidential or unpublished material run the Workbench on your own machine — the repository and the instructions for use say how."
 }

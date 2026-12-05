@@ -32,7 +32,7 @@
   "home.available": "Kullanılabilir",
   "home.planned": "Planlanan",
   "home.open": "Aç",
-  "home.footer": "Yüklenen veriler yalnızca oturum süresince bellekte işlenir. Herhangi bir çıktıya dayanmadan önce kullanım talimatını okuyun.",
+  "home.footer": "Herhangi bir çıktıya dayanmadan önce kullanım talimatını okuyun.",
   "module.ifu.name": "IVD mevcut durum incelemesi",
   "module.ifu.desc": "Ticari testlerin kullanım talimatlarından mevcut durum: uyumlulaştırılmış tespit sınırları, kesinlik ve bir referans ölçüm prosedürünün hedef belirsizliği.",
   "module.altnaat.name": "altNAAT seçimi",
@@ -71,5 +71,6 @@
   "page.variant.title": "Varyant hazırlığı – in-silico kapsayıcılık",
   "page.commutability.title": "Referans ve EQA malzemelerinin komütabilitesi",
   "page.units.title": "Büyüklük adlandırması ve birim dönüşümü",
-  "page.instructions.title": "Kullanım talimatı"
+  "page.instructions.title": "Kullanım talimatı",
+  "home.privacy": "**Verileriniz nereye gidiyor.** Yüklediğiniz dosyalar bu uygulamayı çalıştıran sunucunun belleğinde işlenir ve sayfayı kapattığınızda silinir; saklanmaz. Paylaşılan veya herkese açık bir örnekte o sunucu size ait değildir; bu nedenle gizli veya yayımlanmamış materyal için uygulamayı kendi makinenizde çalıştırın — deponun ve kullanım talimatının anlattığı şekilde."
 }

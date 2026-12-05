@@ -32,7 +32,7 @@
   "home.available": "Disponible",
   "home.planned": "Previsto",
   "home.open": "Abrir",
-  "home.footer": "Los datos cargados se procesan en memoria solo durante la sesión. Lea las instrucciones de uso antes de basarse en cualquier resultado.",
+  "home.footer": "Lea las instrucciones de uso antes de basarse en cualquier resultado.",
   "module.ifu.name": "Estado del arte de los IVD",
   "module.ifu.desc": "Estado del arte de los ensayos comerciales a partir de sus instrucciones de uso: límites de detección armonizados, precisión e incertidumbre objetivo de un procedimiento de medida de referencia.",
   "module.altnaat.name": "Selección de altNAAT",
@@ -71,5 +71,6 @@
   "page.variant.title": "Preparación ante variantes – inclusividad in silico",
   "page.commutability.title": "Conmutabilidad de los materiales de referencia y de EEC",
   "page.units.title": "Nomenclatura de magnitudes y conversión de unidades",
-  "page.instructions.title": "Instrucciones de uso"
+  "page.instructions.title": "Instrucciones de uso",
+  "home.privacy": "**Adónde van sus datos.** Los archivos que carga se procesan en la memoria del servidor que ejecuta esta aplicación y se descartan al cerrar la página; no se almacenan. En una instancia compartida o pública ese servidor no es suyo, así que para material confidencial o no publicado ejecute la herramienta en su propio equipo — el repositorio y las instrucciones de uso explican cómo."
 }

@@ -32,7 +32,7 @@
   "home.available": "Tillgänglig",
   "home.planned": "Planerad",
   "home.open": "Öppna",
-  "home.footer": "Uppladdade data behandlas i minnet endast under sessionen. Läs bruksanvisningen innan du förlitar dig på något resultat.",
+  "home.footer": "Läs bruksanvisningen innan du förlitar dig på något resultat.",
   "module.ifu.name": "IVD – teknikens ståndpunkt",
   "module.ifu.desc": "Teknikens ståndpunkt för kommersiella tester utifrån deras bruksanvisningar: harmoniserade detektionsgränser, precision och målosäkerheten för en referensmätprocedur.",
   "module.altnaat.name": "altNAAT-val",
@@ -71,5 +71,6 @@
   "page.variant.title": "Variantberedskap – in silico-inklusivitet",
   "page.commutability.title": "Kommutabilitet hos referens- och EQA-material",
   "page.units.title": "Storheters nomenklatur och enhetsomvandling",
-  "page.instructions.title": "Bruksanvisning"
+  "page.instructions.title": "Bruksanvisning",
+  "home.privacy": "**Vart dina data tar vägen.** Filer du laddar upp behandlas i minnet på den server som kör denna applikation och raderas när du stänger sidan; de lagras inte. På en delad eller offentlig instans är den servern inte din, så för konfidentiellt eller opublicerat material bör du köra verktyget på din egen dator — förvaret och bruksanvisningen beskriver hur."
 }

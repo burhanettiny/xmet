@@ -32,7 +32,7 @@
   "home.available": "Disponible",
   "home.planned": "Prévu",
   "home.open": "Ouvrir",
-  "home.footer": "Les données téléversées sont traitées en mémoire pour la durée de la session uniquement. Lisez la notice d'utilisation avant de vous appuyer sur un résultat.",
+  "home.footer": "Lisez le mode d'emploi avant de vous fier à un résultat.",
   "module.ifu.name": "État de l'art des DIV",
   "module.ifu.desc": "État de l'art des tests commerciaux d'après leurs notices : limites de détection harmonisées, fidélité, et incertitude cible d'une procédure de mesure de référence.",
   "module.altnaat.name": "Sélection altNAAT",
@@ -71,5 +71,6 @@
   "page.variant.title": "Préparation aux variants – inclusivité in silico",
   "page.commutability.title": "Commutabilité des matériaux de référence et d'EEQ",
   "page.units.title": "Nomenclature des grandeurs et conversion des unités",
-  "page.instructions.title": "Notice d'utilisation"
+  "page.instructions.title": "Notice d'utilisation",
+  "home.privacy": "**Où vont vos données.** Les fichiers que vous téléversez sont traités dans la mémoire du serveur qui exécute cette application et sont supprimés à la fermeture de la page ; ils ne sont pas conservés. Sur une instance partagée ou publique, ce serveur ne vous appartient pas : pour des données confidentielles ou non publiées, exécutez l'application sur votre propre machine — le dépôt et le mode d'emploi expliquent comment."
 }

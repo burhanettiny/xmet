@@ -32,7 +32,7 @@
   "home.available": "Disponibile",
   "home.planned": "Previsto",
   "home.open": "Apri",
-  "home.footer": "I dati caricati sono elaborati in memoria solo per la durata della sessione. Leggere le istruzioni per l'uso prima di basarsi su qualsiasi risultato.",
+  "home.footer": "Leggete le istruzioni per l'uso prima di fare affidamento su un risultato.",
   "module.ifu.name": "Stato dell'arte degli IVD",
   "module.ifu.desc": "Stato dell'arte dei test commerciali a partire dalle loro istruzioni per l'uso: limiti di rilevabilità armonizzati, precisione e incertezza obiettivo di una procedura di misura di riferimento.",
   "module.altnaat.name": "Selezione altNAAT",
@@ -71,5 +71,6 @@
   "page.variant.title": "Preparazione alle varianti – inclusività in silico",
   "page.commutability.title": "Commutabilità dei materiali di riferimento e di VEQ",
   "page.units.title": "Nomenclatura delle grandezze e conversione delle unità",
-  "page.instructions.title": "Istruzioni per l'uso"
+  "page.instructions.title": "Istruzioni per l'uso",
+  "home.privacy": "**Dove vanno i vostri dati.** I file caricati sono elaborati nella memoria del server su cui gira questa applicazione e vengono eliminati alla chiusura della pagina; non sono conservati. Su un'istanza condivisa o pubblica quel server non è vostro: per materiale riservato o non pubblicato eseguite lo strumento sulla vostra macchina — il repository e le istruzioni per l'uso spiegano come."
 }

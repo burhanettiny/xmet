@@ -214,12 +214,21 @@ translated interface stays readable.
 
 ## 9 Data handling
 
-Uploaded files are processed in memory for the duration of the session and are not written to disk or
-transmitted anywhere. Closing or reloading the page discards them. No consortium data are contained in the
-software or its repository; the only bundled dataset is a synthetic demonstration workbook.
+A file you upload is sent to whichever server is running the Workbench and is processed there, in memory,
+for the duration of your session. It is not written to disk, not stored, and not passed on anywhere else;
+closing or reloading the page discards it. No consortium data are contained in the software or its
+repository, and the only bundled dataset is a synthetic demonstration workbook.
 
-If you run the Workbench on a shared or public server, anyone with access to that session can see the data
-loaded into it. For confidential material, run it locally.
+Where that server is matters, and it is the one thing the software cannot decide for you:
+
+* **On your own machine or your institute's server**, the data never leave your control. This is the only
+  arrangement suitable for confidential or unpublished material, including consortium data before release.
+* **On a shared or public instance**, the server belongs to whoever operates it, and the data pass through
+  their infrastructure. Treat such an instance as a demonstration and a place to try the tool with material
+  you could publish, not as somewhere to process a partner's unreleased results.
+
+Running it locally takes three commands and needs no account; section 3 gives them. The home page of the
+application states this in short form, in whichever language it is set to.
 
 ## 10 Verification
 

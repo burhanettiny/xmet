@@ -32,7 +32,7 @@
   "home.available": "Verfügbar",
   "home.planned": "Geplant",
   "home.open": "Öffnen",
-  "home.footer": "Hochgeladene Daten werden nur für die Dauer der Sitzung im Arbeitsspeicher verarbeitet. Lesen Sie die Gebrauchsanweisung, bevor Sie sich auf ein Ergebnis stützen.",
+  "home.footer": "Lesen Sie die Gebrauchsanweisung, bevor Sie sich auf ein Ergebnis stützen.",
   "module.ifu.name": "IVD-Stand der Technik",
   "module.ifu.desc": "Stand der Technik kommerzieller Tests aus ihren Gebrauchsanweisungen: harmonisierte Nachweisgrenzen, Präzision und die Zielmessunsicherheit eines Referenzmessverfahrens.",
   "module.altnaat.name": "altNAAT-Auswahl",
@@ -71,5 +71,6 @@
   "page.variant.title": "Variantenbereitschaft – In-silico-Inklusivität",
   "page.commutability.title": "Kommutabilität von Referenz- und Ringversuchsmaterialien",
   "page.units.title": "Größennomenklatur und Einheitenumrechnung",
-  "page.instructions.title": "Gebrauchsanweisung"
+  "page.instructions.title": "Gebrauchsanweisung",
+  "home.privacy": "**Wohin Ihre Daten gehen.** Hochgeladene Dateien werden im Arbeitsspeicher des Servers verarbeitet, auf dem diese Anwendung läuft, und beim Schließen der Seite verworfen; sie werden nicht gespeichert. Auf einer gemeinsam genutzten oder öffentlichen Instanz gehört dieser Server nicht Ihnen. Führen Sie die Workbench für vertrauliches oder unveröffentlichtes Material daher auf Ihrem eigenen Rechner aus – das Repository und die Gebrauchsanweisung beschreiben, wie."
 }

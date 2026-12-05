@@ -28,6 +28,7 @@ def render():
             st.caption(t(f"module.{mid}.desc"))
             if url and url in PAGES:
                 st.page_link(PAGES[url], label=t("home.open"), icon=":material/arrow_forward:")
+    st.info(t("home.privacy"), icon=":material/shield:")
     st.caption(f"v{__version__} · {t('home.footer')}")
 
 

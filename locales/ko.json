@@ -32,7 +32,7 @@
   "home.available": "사용 가능",
   "home.planned": "계획됨",
   "home.open": "열기",
-  "home.footer": "업로드된 데이터는 세션 동안에만 메모리에서 처리됩니다. 결과를 신뢰하기 전에 사용 설명서를 읽으십시오.",
+  "home.footer": "결과에 의존하기 전에 사용 설명서를 읽으십시오.",
   "module.ifu.name": "IVD 기술 수준 분석",
   "module.ifu.desc": "상용 검사의 사용 설명서로부터 파악한 기술 수준: 단위를 통일한 검출한계, 정밀도, 그리고 기준측정절차의 목표 불확도.",
   "module.altnaat.name": "altNAAT 선정",
@@ -71,5 +71,6 @@
   "page.variant.title": "변이 대응 – 인실리코 포괄성",
   "page.commutability.title": "표준물질 및 EQA 물질의 교환성",
   "page.units.title": "양의 명명법과 단위 변환",
-  "page.instructions.title": "사용 설명서"
+  "page.instructions.title": "사용 설명서",
+  "home.privacy": "**데이터가 어디로 가는가.** 업로드한 파일은 이 애플리케이션을 실행하는 서버의 메모리에서 처리되며 페이지를 닫으면 삭제됩니다. 저장되지 않습니다. 공유 또는 공개 인스턴스에서는 그 서버가 사용자의 것이 아니므로, 기밀이거나 미공개 자료는 사용자의 컴퓨터에서 직접 실행하십시오 — 저장소와 사용 설명서에 방법이 나와 있습니다."
 }
