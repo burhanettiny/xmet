@@ -87,7 +87,7 @@ It is **not** for people who need a diagnostic result. See section 1.
 ## 3 Principle
 
 Each module implements published metrological models and shows the result together with its uncertainty.
-Six modules are provided; each serves a project activity and can be used on its own.
+Eight modules are provided; each serves a project activity and can be used on its own.
 
 | Module | Computes |
 |---|---|
@@ -98,6 +98,7 @@ Six modules are provided; each serves a project activity and can be used on its 
 | MPU Conformity | Whether a result conforms to a specification given its uncertainty, with guard bands and the resulting risks |
 | Variant Readiness | Where an assay's oligonucleotides mismatch a set of target sequences, and what that implies for the measured quantity |
 | Commutability | Whether a reference or EQA material behaves like clinical samples in the comparison of two measurement procedures (IFCC difference in bias) |
+| Quantity Converter | Conversion between the quantities and units used for nucleic acids, stating for every step whether it is exact, a convention or specific to the material |
 
 The equations are given in section 11 and on the *Methods* page of the application.
 

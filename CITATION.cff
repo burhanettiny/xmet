@@ -1,9 +1,11 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "XMET Metrology Workbench"
-version: 1.1.0
-date-released: 2026-11-23
+version: 1.6.0
+date-released: 2026-12-08
 license: MIT
+repository-code: "https://github.com/burhanettiny/xmet"
+url: "https://xmetwp3.streamlit.app/"
 type: software
 authors:
   - family-names: "Yalçınkaya"
@@ -20,9 +22,17 @@ keywords:
   - reference materials
   - limit of detection
   - XMET
+  - conformity assessment
+  - commutability
+  - measurement units
 abstract: >-
   Modular Streamlit application with a tested Python library for the XMET (25HLT01) reference
-  measurement system: state of the art of nucleic-acid IVDs from their instructions for use,
-  multi-criteria selection of alternative NAAT technologies, value assignment and uncertainty
-  budgets for digital-PCR reference materials (counting statistics, partition volume,
-  homogeneity, stability) and uncertainty of limits of detection of qualitative tests.
+  measurement system. Eight modules: state of the art of nucleic-acid IVDs from their instructions
+  for use, with target uncertainties along an ISO 17511 calibration hierarchy; multi-criteria
+  selection of alternative NAAT technologies with a decision record; value assignment and
+  uncertainty budgets for digital-PCR reference materials (counting statistics, partition volume,
+  homogeneity, stability); uncertainty of the limit of detection of qualitative tests; conformity
+  assessment and guard bands to JCGM 106; in-silico inclusivity of a laboratory's own oligo-
+  nucleotides; commutability by the IFCC difference-in-bias approach; and conversion between the
+  quantities and units used for nucleic acids. The interface is available in the working languages
+  of the partner institutes.

@@ -4,6 +4,12 @@
 
 **Metrological tools for the XMET reference measurement system for infectious-disease diagnostics (25HLT01)**
 
+**Run it:** [xmetwp3.streamlit.app](https://xmetwp3.streamlit.app/) · [tests](../../actions) · MIT
+
+The hosted instance is there to try the tool and to demonstrate it. Files uploaded to it are processed on
+the server that runs it, so for confidential or unpublished material — consortium data before release
+included — run the Workbench on your own machine instead; see *Quick start* below.
+
 A modular Streamlit application developed at TÜBİTAK UME (National Metrology Institute of Türkiye), Bioanalysis
 Laboratory. Each module serves an XMET activity and produces outputs that can go directly into reports and
 deliverables. All calculations live in a pure-Python library (`xmet_wb`) with unit tests, so they can also be used
@@ -66,8 +72,14 @@ workbook.
 
 ## Data protection
 
-Uploaded files are processed in memory for the current session and are not stored. Consortium data must not be
-committed: `.gitignore` excludes all `.xlsx` files except the synthetic demo workbook.
+A file you upload is sent to whichever server is running the Workbench and processed there, in memory, for the
+current session; it is not written to disk and not stored. Where that server is, is the one thing the software
+cannot decide for you. On your own machine the data never leave your control, and that is the only arrangement
+suitable for confidential or unpublished material, including consortium data before release. On the hosted
+instance, or any other shared one, the data pass through infrastructure that belongs to whoever operates it.
+
+Consortium data must not be committed either: `.gitignore` excludes all `.xlsx` files except the synthetic demo
+workbook.
 
 Any example data in the application are computer-generated and are labelled as such on screen wherever they are
 loaded. No figure shown by a demonstration dataset comes from a real kit, material or measurement.
