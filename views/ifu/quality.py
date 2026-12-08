@@ -9,17 +9,17 @@ def render():
     p = get_data()
     q = checks_for(p)
     c = st.columns(3)
-    kpi(c[0], int((q["Severity"] == "Error").sum()), "Errors", t("must be fixed before use"))
-    kpi(c[1], int((q["Severity"] == "Warning").sum()), "Warnings", t("check against the IFU"))
-    kpi(c[2], int((q["Severity"] == "Info").sum()), "Notes", t("for information"))
+    kpi(c[0], int((q["Severity"] == "Error").sum()), t("Errors"), t("must be fixed before use"))
+    kpi(c[1], int((q["Severity"] == "Warning").sum()), t("Warnings"), t("check against the IFU"))
+    kpi(c[2], int((q["Severity"] == "Info").sum()), t("Notes"), t("for information"))
     st.write("")
     if q.empty:
         st.success(t("No issues found."), icon=":material/check_circle:")
         return
     a, b = st.columns([1, 2])
-    sev = a.multiselect("Severity", ["Error", "Warning", "Info"], default=["Error", "Warning"])
+    sev = a.multiselect(t("Severity"), [t("Error"), t("Warning"), t("Info")], default=["Error", "Warning"])
     checks = sorted(q["Check"].unique())
-    chk = b.multiselect("Check", checks, placeholder=t("All checks"))
+    chk = b.multiselect(t("Check"), checks, placeholder=t("All checks"))
     d = q[q["Severity"].isin(sev)]
     if chk:
         d = d[d["Check"].isin(chk)]

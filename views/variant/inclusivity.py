@@ -84,7 +84,7 @@ def render():
 
     results, roll = _run(oligos.to_dict("records"), tuple(seqs.items()), max_mm, win, indels)
 
-    t1, t2, t3, t4 = st.tabs(["Inclusivity", t("Oligo detail"), t("All results"), t("Consequence & export")])
+    t1, t2, t3, t4 = st.tabs([t("Inclusivity"), t("Oligo detail"), t("All results"), t("Consequence & export")])
     with t1:
         _overview(oligos, seqs, roll)
     with t2:
@@ -153,7 +153,7 @@ def _overview(oligos, seqs, roll):
     incl = inc.inclusivity(roll)
     cats = set(roll["Worst category"])
     k = st.columns(4)
-    kpi(k[0], oligos["assay"].nunique(), "Assays", f"{len(oligos)} oligonucleotides")
+    kpi(k[0], oligos["assay"].nunique(), t("Assays"), f"{len(oligos)} oligonucleotides")
     kpi(k[1], len(seqs), t("Target sequences"),
         f"median length {int(np.median([len(s) for s in seqs.values()]))} nt")
     perfect = int((roll["Worst category"] == "Perfect match").sum())
@@ -174,7 +174,7 @@ def _overview(oligos, seqs, roll):
         st.markdown(t("**Sequences to look at first**"))
         st.dataframe(worst.sort_values("Worst category"), hide_index=True, width="stretch",
                      column_config={"Amplicon length (nt)": st.column_config.NumberColumn(format="%.0f"),
-                                    "Detail": st.column_config.TextColumn("Mismatches per oligo",
+                                    "Detail": st.column_config.TextColumn(t("Mismatches per oligo"),
                                                                           width="medium")})
     else:
         st.success(t("Every assay matches every sequence without mismatches."), icon=":material/check_circle:")
@@ -196,7 +196,7 @@ def _stacked(mat: pd.DataFrame):
 
 def _oligo_detail(results, oligos, win):
     names = list(oligos["name"])
-    sel = st.selectbox("Oligonucleotide", names,
+    sel = st.selectbox(t("Oligonucleotide"), names,
                        format_func=lambda n: f"{n} – {oligos.loc[oligos['name'] == n, 'role'].iloc[0]}"
                                              f" ({oligos.loc[oligos['name'] == n, 'assay'].iloc[0]})")
     row = oligos[oligos["name"] == sel].iloc[0]
@@ -218,7 +218,7 @@ def _oligo_detail(results, oligos, win):
                  hide_index=True, width="stretch",
                  column_config={"Start (plus strand)": st.column_config.NumberColumn(format="%.0f"),
                                 "Distance of worst mismatch from 3' end":
-                                    st.column_config.NumberColumn("Distance from 3' end", format="%.0f")})
+                                    st.column_config.NumberColumn(t("Distance from 3' end"), format="%.0f")})
 
 
 def _profile_fig(prof, sequence, win, role):
@@ -247,14 +247,14 @@ def _profile_fig(prof, sequence, win, role):
 def _all_results(results, roll):
     a, b = st.columns(2)
     assays = sorted(results["Assay"].unique())
-    sel_a = a.multiselect("Assays", assays, default=assays)
+    sel_a = a.multiselect(t("Assays"), assays, default=assays)
     cats = [c for c in inc.CATEGORIES + ["Mismatch present"] if c in set(results["Category"])]
-    sel_c = b.multiselect("Categories", cats, default=cats)
+    sel_c = b.multiselect(t("Categories"), cats, default=cats)
     d = results[results["Assay"].isin(sel_a) & results["Category"].isin(sel_c)]
     st.dataframe(d, hide_index=True, width="stretch", height=430,
                  column_config={"Start (plus strand)": st.column_config.NumberColumn(format="%.0f"),
                                 "Distance of worst mismatch from 3' end":
-                                    st.column_config.NumberColumn("Distance from 3' end", format="%.0f")})
+                                    st.column_config.NumberColumn(t("Distance from 3' end"), format="%.0f")})
     csv_button(d, "inclusivity_results.csv")
     st.markdown(t("**Per assay and sequence**"))
     st.dataframe(roll, hide_index=True, width="stretch",

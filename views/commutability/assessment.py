@@ -45,7 +45,7 @@ def render():
                 "difference-in-bias approach: fit the clinical samples, then ask whether the material's "
                 "difference from that line is within what clinical samples themselves show.")
     with st.sidebar:
-        st.markdown("**Commutability**")
+        st.markdown(t("**Commutability**"))
         if st.button(t("common.demo"), icon=":material/science:", width="stretch", key="cm_demo"):
             c, m = cm.demo_data()
             st.session_state["cm_clin"] = c
@@ -79,7 +79,7 @@ def render():
 
     st.markdown(t("##### Model and criterion"))
     c = st.columns(4)
-    method = c[0].selectbox("Regression", cm.METHODS, key="cm_method",
+    method = c[0].selectbox(t("Regression"), cm.METHODS, key="cm_method",
                             help=t("Deming allows for error in both procedures. Passing-Bablok is "
                                  "non-parametric and resists outliers. Ordinary least squares assumes the "
                                  "x procedure is error-free."))
@@ -90,10 +90,10 @@ def render():
                                 help=t("1 means the two procedures are equally imprecise. Set it from your own "
                                      "repeatability data; a large value means the x procedure is comparatively "
                                      "error-free."))
-    scale = c[2].radio(t("Differences expressed as"), [t("Relative (%)"), "Absolute"], key="cm_scale",
+    scale = c[2].radio(t("Differences expressed as"), [t("Relative (%)"), t("Absolute")], key="cm_scale",
                        help=t("Relative differences are usually the more meaningful over a wide measuring "
                             "interval."))
-    basis = c[3].radio("Criterion", [t("Clinical-sample prediction interval"), t("Performance specification")],
+    basis = c[3].radio(t("Criterion"), [t("Clinical-sample prediction interval"), t("Performance specification")],
                        key="cm_basis",
                        help=t("The prediction interval asks only whether the material behaves like a clinical "
                             "sample. A specification asks whether any non-commutability is small enough to "
@@ -148,7 +148,7 @@ def render():
                    "interval). Each material is shown with the 95 % interval of its own difference; the "
                    "outcome depends on whether that interval lies inside or outside the criterion.")
 
-    st.markdown("**Outcome**")
+    st.markdown(t("**Outcome**"))
     st.dataframe(tab, hide_index=True, width="stretch",
                  column_config={c_: st.column_config.NumberColumn(format="%.4g") for c_ in tab.columns
                                 if tab[c_].dtype.kind == "f"})

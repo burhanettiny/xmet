@@ -16,11 +16,11 @@ def render():
         return
     lod = target_filter(lod, "lod_targets")
 
-    tabs = st.tabs([t("LoD per kit"), t("Strain dependence"), t("Unit harmonisation"), "Table"])
+    tabs = st.tabs([t("LoD per kit"), t("Strain dependence"), t("Unit harmonisation"), t("Table")])
 
     with tabs[0]:
         units = list(lod["unit_eff"].value_counts().index)
-        u = st.segmented_control("Unit", units, default=units[0], key="lod_unit")
+        u = st.segmented_control(t("Unit"), units, default=units[0], key="lod_unit")
         if u:
             show(ch.lod_strip(lod, u), key="lodstrip")
             d = lod[lod["unit_eff"] == u]["lod_value"]
@@ -50,20 +50,20 @@ def render():
         unit_tbl = lod.groupby(["unit_eff", "unit_how"]).agg(entries=("kit_id", "size"), kits=("kit_id", "nunique"),
                                                       to_copies=("lod_cpml", "count")).reset_index()
         st.dataframe(unit_tbl, hide_index=True, width="stretch",
-                     column_config={"unit_eff": "Unit", "unit_how": "Resolution", "entries": "Entries",
-                                    "kits": "Kits", "to_copies": "Converted to copies/mL"})
+                     column_config={"unit_eff": t("Unit"), "unit_how": t("Resolution"), "entries": t("Entries"),
+                                    "kits": t("Kits"), "to_copies": t("Converted to copies/mL")})
         conv = lod[lod["unit_eff"].astype(str).str.startswith("copies")]
         if len(conv):
             st.markdown(t("**Copy-based entries**"))
             st.dataframe(conv[["kit_label", "target", "lod_value", "unit_eff", "sample_ul", "elution_ul",
                                "template_ul", "conv_factor_used", "lod_cpml", "conv_source"]],
                          hide_index=True, width="stretch",
-                         column_config={"kit_label": "Kit", "target": "Target", "lod_value": "LoD",
-                                        "unit_eff": "Unit", "sample_ul": "Sample µL", "elution_ul": "Elution µL",
-                                        "template_ul": "Template µL",
-                                        "conv_factor_used": st.column_config.NumberColumn("Factor", format="%.4g"),
-                                        "lod_cpml": st.column_config.NumberColumn("copies/mL", format="%.3g"),
-                                        "conv_source": "How"})
+                         column_config={"kit_label": t("Kit"), "target": t("Target"), "lod_value": "LoD",
+                                        "unit_eff": t("Unit"), "sample_ul": t("Sample µL"), "elution_ul": t("Elution µL"),
+                                        "template_ul": t("Template µL"),
+                                        "conv_factor_used": st.column_config.NumberColumn(t("Factor"), format="%.4g"),
+                                        "lod_cpml": st.column_config.NumberColumn(t("copies/mL"), format="%.3g"),
+                                        "conv_source": t("How")})
         st.caption(t("Conversion: copies/mL = copies/reaction × (elution volume / template volume) ÷ "
                    "(sample volume in mL), assuming complete extraction recovery. A factor typed into the "
                    "workbook takes precedence."))
@@ -72,6 +72,6 @@ def render():
         cols = ["kit_id", "kit_label", "target", "target_group", "subtype", "lod_value", "unit_eff", "lod_criterion",
                 "lod_material", "material_details", "lod_cpml", "traceability", "_row"]
         st.dataframe(lod[cols], hide_index=True, width="stretch",
-                     column_config={"_row": "Sheet row", "lod_value": st.column_config.NumberColumn("LoD", format="%.3g"),
-                                    "lod_cpml": st.column_config.NumberColumn("copies/mL", format="%.3g")})
+                     column_config={"_row": t("Sheet row"), "lod_value": st.column_config.NumberColumn("LoD", format="%.3g"),
+                                    "lod_cpml": st.column_config.NumberColumn(t("copies/mL"), format="%.3g")})
         csv_button(lod[cols], "lod_entries.csv")

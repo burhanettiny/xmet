@@ -9,8 +9,20 @@ institutes. Three things are deliberately left in English:
 * the contents of every exported file, so that a report can be exchanged
   between institutes without changing meaning on the way.
 
-A missing key falls back to English rather than showing the key itself, so a
-partially translated locale degrades into a readable mixed interface.
+Two kinds of key are used side by side.
+
+* **Structured keys** (``nav.home``, ``page.dpcr.title``) name parts of the
+  chrome whose English wording may change independently of the key. English
+  values for these live in ``locales/en.json``.
+* **Source-text keys**: the English sentence itself is the key, as gettext
+  does it. There are several hundred of these inside the pages, and inventing
+  a name for each would be work without benefit. They need no English entry,
+  because an unknown key falls back to the key, which is already the English
+  text. ``locales/_source_strings.json`` lists them, so that a translator and
+  the test suite can tell a real string from a typo.
+
+Either way a missing translation degrades into readable English rather than
+into a bare key.
 """
 
 from __future__ import annotations
@@ -58,14 +70,35 @@ def translate(key: str, code: str = DEFAULT, **fmt) -> str:
     return text
 
 
+@lru_cache(maxsize=None)
+def source_strings() -> tuple[str, ...]:
+    """The English sentences inside the pages that are keyed on themselves."""
+    path = LOCALE_DIR / "_source_strings.json"
+    if not path.exists():
+        return ()
+    try:
+        return tuple(json.loads(path.read_text(encoding="utf-8")))
+    except json.JSONDecodeError:
+        return ()
+
+
+def expected_keys() -> set[str]:
+    """Everything a complete locale is expected to carry."""
+    return set(catalogue(DEFAULT)) | set(source_strings())
+
+
 def coverage(code: str) -> float:
-    """Share of the English keys that this locale provides."""
-    base = catalogue(DEFAULT)
-    if not base:
+    """Share of the expected keys that this locale provides."""
+    want = expected_keys()
+    if not want:
         return 0.0
+    if code == DEFAULT:
+        return 1.0                      # English is the source
     other = catalogue(code)
-    return sum(1 for k in base if other.get(k)) / len(base)
+    return sum(1 for k in want if other.get(k)) / len(want)
 
 
 def missing_keys(code: str) -> list[str]:
-    return sorted(k for k in catalogue(DEFAULT) if not catalogue(code).get(k))
+    if code == DEFAULT:
+        return sorted(k for k in catalogue(DEFAULT) if not catalogue(DEFAULT).get(k))
+    return sorted(k for k in expected_keys() if not catalogue(code).get(k))

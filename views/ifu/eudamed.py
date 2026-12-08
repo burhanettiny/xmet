@@ -13,7 +13,7 @@ def render():
         st.info(t("No 5_EUDAMED records in this workbook."))
         return
     blocks = list(e["search_label"].unique())
-    sel = st.multiselect("Searches", blocks, default=blocks)
+    sel = st.multiselect(t("Searches"), blocks, default=blocks)
     e = e[e["search_label"].isin(sel)]
 
     c = st.columns(5)
@@ -35,15 +35,15 @@ def render():
         st.markdown(t("**Country of first placing on the market**"))
         show(ch.stacked_by(e, "first_market", "legislation", order=["IVDD", "IVDR"]), key="fm")
 
-    st.markdown("**Records**")
+    st.markdown(t("**Records**"))
     cols = ["search_label", "category", "in_scope", "manufacturer", "srn", "device", "risk_class", "legislation",
             "first_market", "basic_udi", "n_udi", "kit_id", "notes"]
     st.dataframe(e[cols], hide_index=True, width="stretch", height=380,
-                 column_config={"search_label": "Search", "category": "Category", "in_scope": "In scope",
-                                "manufacturer": "Manufacturer", "srn": "SRN", "device": "Device",
-                                "risk_class": "Risk class", "legislation": "Legislation",
-                                "first_market": "First on market", "basic_udi": "Basic UDI-DI",
-                                "kit_id": "Inventory Kit ID", "n_udi": "UDI-DIs", "notes": "Notes"})
+                 column_config={"search_label": t("Search"), "category": t("Category"), "in_scope": t("In scope"),
+                                "manufacturer": t("Manufacturer"), "srn": "SRN", "device": t("Device"),
+                                "risk_class": t("Risk class"), "legislation": t("Legislation"),
+                                "first_market": t("First on market"), "basic_udi": t("Basic UDI-DI"),
+                                "kit_id": t("Inventory Kit ID"), "n_udi": t("UDI-DIs"), "notes": t("Notes")})
     csv_button(e[cols], "eudamed_records.csv")
     st.caption(t("Classification of scope is a reviewer judgement from the device name; IVDD records are legacy "
                "devices placed on the market under the Directive."))

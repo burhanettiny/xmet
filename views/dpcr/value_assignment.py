@@ -77,16 +77,16 @@ def render():
                "the manufacturer's nominal figure.")
     c = st.columns(6)
     v_nl = c[0].number_input(t("Partition volume V (nL)"), 0.0001, 100.0, value=None, step=0.01, format="%.4f",
-                             key="dp_v_nl", placeholder="measured")
+                             key="dp_v_nl", placeholder=t("measured"))
     u_v = c[1].number_input(t("u(V) relative (%)"), 0.0, 50.0, value=None, step=0.1, key="dp_u_v",
-                            placeholder="required",
+                            placeholder=t("required"),
                             help=t("Systematic: it does not average out over replicates or days."))
     v_rxn = c[2].number_input(t("Reaction volume (µL)"), 0.1, 200.0, value=None, step=0.5, key="dp_v_rxn",
-                              placeholder="required")
+                              placeholder=t("required"))
     v_tmp = c[3].number_input(t("Template volume (µL)"), 0.01, 200.0, value=None, step=0.5, key="dp_v_tmp",
-                              placeholder="required")
+                              placeholder=t("required"))
     u_tmp = c[4].number_input(t("u(template pipetting) (%)"), 0.0, 20.0, value=None, step=0.1, key="dp_u_tmp",
-                              placeholder="required")
+                              placeholder=t("required"))
     dil = c[5].number_input(t("Dilution factor"), 1.0, 1e9, value=1.0, step=1.0, format="%g", key="dp_dil",
                             help=t("1 means the sample was measured undiluted."))
     missing = [n for n, v in [("partition volume", v_nl), ("u(V)", u_v), ("reaction volume", v_rxn),
@@ -98,7 +98,7 @@ def render():
         return
     st.session_state["dp_settings"] = dict(v_nl=v_nl, u_v=u_v, v_rxn=v_rxn, v_tmp=v_tmp, u_tmp=u_tmp, dil=dil)
 
-    t1, t2, t3, t4 = st.tabs([t("Single reaction"), t("Replicate reactions"), t("RM uncertainty budget"), "Export"])
+    t1, t2, t3, t4 = st.tabs([t("Single reaction"), t("Replicate reactions"), t("RM uncertainty budget"), t("Export")])
     with t1:
         _single(v_nl, u_v, v_rxn, v_tmp, u_tmp, dil)
     with t2:
@@ -154,7 +154,7 @@ def _single(v_nl, u_v, v_rxn, v_tmp, u_tmp, dil):
     k = c[1].number_input(t("Positive partitions k"), 0, 10_000_000, value=None, step=10, key="dp_k",
                           placeholder=t("from the run"))
     u_dil = c[2].number_input(t("u(dilution) (%)"), 0.0, 20.0, value=None, step=0.1, key="dp_u_dil",
-                              placeholder="required")
+                              placeholder=t("required"))
     if n is None or k is None or u_dil is None:
         st.info(t("Enter the partition counts of one reaction and the uncertainty of its dilution."),
                 icon=":material/edit:")

@@ -29,7 +29,7 @@ def render():
                 "equivalents, in colony-forming units or in International Units. Those conversions are not "
                 "all of the same kind: some are exact, some rest on a convention, some need a property of "
                 "the particular organism, and some do not exist.")
-    t1, t2, t3, t4 = st.tabs(["Convert", t("Through the workflow"), "Nomenclature", t("Unit reference")])
+    t1, t2, t3, t4 = st.tabs([t("Convert"), t("Through the workflow"), t("Nomenclature"), t("Unit reference")])
     with t1:
         _convert()
     with t2:
@@ -48,10 +48,10 @@ def render():
 
 def _convert():
     c = st.columns([1.2, 1.4, 1.4])
-    value = c[0].number_input("Value", value=None, step=1.0, format="%g", key="un_v",
+    value = c[0].number_input(t("Value"), value=None, step=1.0, format="%g", key="un_v",
                               placeholder=t("your result"))
-    from_unit = c[1].selectbox("From", un.ALL_UNITS, key="un_from")
-    to_unit = c[2].selectbox("To", un.ALL_UNITS, index=1, key="un_to")
+    from_unit = c[1].selectbox(t("From"), un.ALL_UNITS, key="un_from")
+    to_unit = c[2].selectbox(t("To"), un.ALL_UNITS, index=1, key="un_to")
 
     kinds = {un._kind_of(u) for u in (from_unit, to_unit) if u not in un.NOT_CONVERTIBLE}
     kw = {}
@@ -108,9 +108,9 @@ def _workflow():
     conc = c[0].number_input(t("Copies/µL in the sample"), 0.0, 1e12, value=None, step=1.0, format="%g",
                              placeholder=t("your result"), key="un_wc")
     s_ul = c[1].number_input(t("Sample volume (µL)"), 0.1, 1e6, value=None, step=10.0, format="%g",
-                             placeholder="extracted", key="un_ws")
+                             placeholder=t("extracted"), key="un_ws")
     e_ul = c[2].number_input(t("Elution volume (µL)"), 0.1, 1e6, value=None, step=10.0, format="%g",
-                             placeholder="eluate", key="un_we")
+                             placeholder=t("eluate"), key="un_we")
     rec = c[3].number_input(t("Extraction recovery (0–1)"), 0.001, 1.0, value=1.0, step=0.05,
                             key="un_wr", help=t("1 means complete recovery is assumed; say so when you "
                                               "report the result."))
@@ -145,10 +145,10 @@ def _nomenclature():
                  column_config={"Note": st.column_config.TextColumn(width="large")})
     st.markdown(t("**Compose a measurand name**"))
     c = st.columns(4)
-    system = c[0].text_input("System", placeholder=t("e.g. Nasopharyngeal swab"), key="un_sys")
-    component = c[1].text_input("Component", placeholder=t("e.g. Influenza A virus M gene"), key="un_comp")
+    system = c[0].text_input(t("System"), placeholder=t("e.g. Nasopharyngeal swab"), key="un_sys")
+    component = c[1].text_input(t("Component"), placeholder=t("e.g. Influenza A virus M gene"), key="un_comp")
     kind = c[2].selectbox(t("Kind of quantity"), [k.lower() for k in un.KINDS], key="un_kind")
-    unit = c[3].text_input("Unit", placeholder=t("e.g. copies/mL"), key="un_unit")
+    unit = c[3].text_input(t("Unit"), placeholder=t("e.g. copies/mL"), key="un_unit")
     if system and component:
         try:
             st.code(un.measurand_name(system, component, kind, unit), language=None)

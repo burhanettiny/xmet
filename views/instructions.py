@@ -11,7 +11,7 @@ DOC = Path(__file__).resolve().parents[1] / "docs" / "INSTRUCTIONS_FOR_USE.md"
 
 
 def render():
-    page_header("Documentation", t("page.instructions.title"),
+    page_header(t("Documentation"), t("page.instructions.title"),
                 t("What the Workbench is for, what you must supply, how to read the results, and — the part "
                 "worth reading first — what it does not do."))
     if not DOC.exists():

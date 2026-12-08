@@ -15,7 +15,7 @@ INF = float("inf")
 
 def _limits_inputs(prefix: str):
     c = st.columns(4)
-    two = c[0].selectbox("Specification", ["Two-sided", t("Upper limit only"), t("Lower limit only")],
+    two = c[0].selectbox(t("Specification"), [t("Two-sided"), t("Upper limit only"), t("Lower limit only")],
                          key=f"{prefix}_sided")
     tl = -INF
     tu = INF
@@ -101,7 +101,7 @@ def _single():
         return
 
     k = st.columns(4)
-    kpi(k[0], a["decision"], "Decision",
+    kpi(k[0], a["decision"], t("Decision"),
         f"acceptance interval {_fmt(a['al'])} … {_fmt(a['au'])}")
     kpi(k[1], f"{a['pc']:.1%}", t("Conformance probability"), t("that the measurand is within specification"))
     kpi(k[2], f"{a['specific_risk']:.1%}", t("Specific risk of this decision"), a["risk_type"])
@@ -284,8 +284,8 @@ def _batch():
     npass = int((res["Decision"] == "Pass").sum())
     k = st.columns(4)
     kpi(k[0], n, t("Results assessed"), f"{len(res) - n} could not be assessed" if len(res) > n else None)
-    kpi(k[1], npass, "Pass", f"{100 * npass / n:.0f} %" if n else None)
-    kpi(k[2], n - npass, "Fail")
+    kpi(k[1], npass, t("Pass"), f"{100 * npass / n:.0f} %" if n else None)
+    kpi(k[2], n - npass, t("Fail"))
     mx = res["Specific risk"].max()
     kpi(k[3], f"{mx:.1%}" if np.isfinite(mx) else "–", t("Highest specific risk"), t("of any single decision"))
     st.dataframe(res, hide_index=True, width="stretch",
@@ -322,7 +322,7 @@ def _capability():
     kpi(k[0], f"{mpu:.2f} %", t("MPU for this procedure"), f"= {frac:g} × APS")
     kpi(k[1], f"{cap.ratio:.2f}", t("u / MPU"), t("fit for purpose when ≤ 1"))
     kpi(k[2], f"{cap.headroom:.2f} %", t("Remaining budget"), t("√(MPU² − u²)"))
-    kpi(k[3], "Fit" if cap.fit else "Not fit", "Verdict",
+    kpi(k[3], "Fit" if cap.fit else "Not fit", t("Verdict"),
         "within the MPU" if cap.fit else "uncertainty exceeds the MPU")
     st.write("")
     st.dataframe(cap.summary(), hide_index=True, width="content")

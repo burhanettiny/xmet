@@ -18,9 +18,10 @@ def test_every_declared_language_has_a_catalogue():
 
 @pytest.mark.parametrize("code", list(i18n.LANGUAGES))
 def test_no_missing_or_extra_keys(code):
-    assert i18n.missing_keys(code) == []
-    extra = set(i18n.catalogue(code)) - set(i18n.catalogue("en"))
-    assert extra == set(), f"{code} has keys English does not: {sorted(extra)}"
+    missing = i18n.missing_keys(code)
+    assert missing == [], f"{code} is missing {len(missing)}, e.g. {missing[:3]}"
+    extra = set(i18n.catalogue(code)) - i18n.expected_keys()
+    assert extra == set(), f"{code} has keys that are neither structured nor source: {sorted(extra)[:5]}"
     assert i18n.coverage(code) == 1.0
 
 
@@ -31,11 +32,36 @@ def test_translations_are_not_left_as_english_placeholders(code):
     if code == "en":
         return
     en = i18n.catalogue("en")
-    same = [k for k, v in i18n.catalogue(code).items() if v.strip() == en[k].strip()]
+    # structured keys only: a source-text key whose translation equals English
+    # is checked by test_source_strings_are_actually_translated below, which
+    # tolerates the terms that are the same word in several languages.
+    same = [k for k, v in i18n.catalogue(code).items()
+            if k in en and v.strip() == en[k].strip()]
     # these legitimately coincide with English in one or more partner languages
     allowed = {"home.kicker", "nav.home", "nav.precision", "nav.commutability", "nav.methods",
                "group.nomenclature", "group.docs"}
     assert set(same) <= allowed, f"{code} left untranslated: {sorted(set(same) - allowed)}"
+
+
+@pytest.mark.parametrize("code", [c for c in LANGUAGES if c != "en"])
+def test_source_strings_are_actually_translated(code):
+    """Most page text must differ from English.
+
+    Some entries legitimately match: symbols and unit names (λ, per reaction),
+    sheet names from the workbook, and terms that are the same word in the
+    target language. A locale that copied English wholesale would still fail.
+    """
+    cat = catalogue(code)
+    srcs = [s for s in i18n.source_strings() if len(s.split()) >= 3]
+    same = [s for s in srcs if cat.get(s, "").strip() == s.strip()]
+    share = len(same) / len(srcs) if srcs else 0.0
+    assert share < 0.10, f"{code}: {share:.0%} of multi-word page text is identical to English"
+
+
+def test_a_source_string_falls_back_to_itself_in_english():
+    sample = i18n.source_strings()[0]
+    assert i18n.translate(sample, "en") == sample
+    assert i18n.translate(sample, "xx") == sample
 
 
 def test_fallback_to_english_for_an_unknown_key_and_language():

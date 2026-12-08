@@ -39,7 +39,7 @@ def render():
     left, right = st.columns([1, 2], gap="large")
     with left:
         st.markdown(t("##### Hit-rate data"))
-        unit = st.text_input(t("Concentration unit"), "copies/reaction")
+        unit = st.text_input(t("Concentration unit"), t("copies/reaction"))
         up = st.file_uploader(t("Upload CSV/XLSX (columns conc, n, k)"), type=["csv", "xlsx"], key="lu_up")
         if up is not None and st.session_state.get("lu_upname") != up.name:
             df = pd.read_csv(up) if up.name.endswith(".csv") else pd.read_excel(up)

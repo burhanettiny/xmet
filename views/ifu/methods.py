@@ -6,7 +6,7 @@ from views.ifu.common import page_header, t
 
 
 def render():
-    page_header("Documentation", t("Methods & about"))
+    page_header(t("Documentation"), t("Methods & about"))
     st.markdown(t("### Imprecision: from Ct to concentration"))
     st.markdown("For a reaction with amplification efficiency *E* (fraction; 1 = doubling per cycle) the natural "
                 "logarithm of the initial quantity changes by ln(1 + E) per cycle. Assuming log-normally distributed "

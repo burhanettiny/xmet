@@ -10,7 +10,7 @@ from views.ifu.common import checks_for, get_data, page_header, t
 
 
 def render():
-    page_header("Outputs", t("Report & export"),
+    page_header(t("Outputs"), t("Report & export"),
                 t("A self-contained HTML report (opens in any browser, prints to PDF) and an Excel workbook with all "
                 "derived tables, for the A1.1.4 deliverable and partner discussions."))
     p = get_data()

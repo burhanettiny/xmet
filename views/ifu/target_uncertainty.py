@@ -55,9 +55,9 @@ def render():
                 st.stop()
             st.metric(t("State-of-the-art APS"), f"{aps:.1f} %", help=f"P{pct} of {len(obs)} CV entries")
     with c3:
-        frac_opt = st.radio(t("Fraction of APS for the reference"), ["1/3", "1/2", "Custom"],
+        frac_opt = st.radio(t("Fraction of APS for the reference"), ["1/3", "1/2", t("Custom")],
                             index=0 if abs(float(a.get("fraction") or 1 / 3) - 1 / 3) < 1e-6 else 2)
-        frac = {"1/3": 1 / 3, "1/2": 0.5}.get(frac_opt) or st.number_input("Fraction", 0.05, 1.0,
+        frac = {"1/3": 1 / 3, "1/2": 0.5}.get(frac_opt) or st.number_input(t("Fraction"), 0.05, 1.0,
                                                                             float(a.get("fraction") or 0.33), 0.01)
         protocol_U = st.number_input(t("Protocol target: RMP expanded uncertainty U (k = 2, %)"), 0.0, 100.0,
                                      float(a.get("protocol_U") or 20), 1.0)

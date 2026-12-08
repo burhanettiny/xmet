@@ -37,7 +37,7 @@ def render():
     repro = prec[prec["component_short"] == "Reproducibility"]["cv_used"]
     basis = "reproducibility" if len(repro) else "all components"
     ref = repro if len(repro) else prec["cv_used"]
-    stat = st.radio(t("Kit precision taken as"), ["Median", "Mean", t("Best (minimum)")], horizontal=True)
+    stat = st.radio(t("Kit precision taken as"), [t("Median"), t("Mean"), t("Best (minimum)")], horizontal=True)
     cv_kit = {"Median": ref.median(), "Mean": ref.mean(), "Best (minimum)": ref.min()}[stat] if len(ref) else np.nan
     d["CV_kit"] = cv_kit
     d["Kit share of variance (%)"] = [m.kit_variance_share(cv_kit, c) for c in d["CV_eqa"]]

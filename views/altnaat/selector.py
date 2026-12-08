@@ -71,7 +71,7 @@ def render():
             tot = pd.to_numeric(crit["Weight"], errors="coerce").sum()
             st.caption(f"Sum of weights: {tot:g} (weights are normalised, so they need not add up to 100).")
         with b:
-            st.markdown("**Candidates**")
+            st.markdown(t("**Candidates**"))
             cand = st.data_editor(st.session_state["alt_candidates"], num_rows="dynamic", hide_index=True,
                                   width="stretch", key="alt_cand_editor")
             st.session_state["alt_candidates_cur"] = cand
@@ -111,7 +111,7 @@ def render():
             st.info(t("No scores yet – add a rater, import forms or load the synthetic example."),
                     icon=":material/edit_note:")
         else:
-            r = st.segmented_control("Rater", raters, default=raters[0], key="alt_rater")
+            r = st.segmented_control(t("Rater"), raters, default=raters[0], key="alt_rater")
             if r:
                 cfg = {c: st.column_config.NumberColumn(c[:22] + ("…" if len(c) > 22 else ""), min_value=1,
                                                         max_value=5, step=1, format="%d", help=c)
@@ -162,10 +162,10 @@ def render():
                                      placeholder=t("e.g. Technology E is taken forward to the feasibility study"))
             taken_by = d2.text_input(t("Taken by"), key="alt_takenby",
                                      placeholder=t("names, roles or the body that decided"))
-            occasion = d1.text_input("Occasion", key="alt_occasion",
+            occasion = d1.text_input(t("Occasion"), key="alt_occasion",
                                      placeholder=t("e.g. WP3 meeting, 14 January 2027"))
             author = d2.text_input(t("Record prepared by"), key="alt_author", placeholder=t("name and institute"))
-            rationale = st.text_area("Reasoning", key="alt_rationale", height=120,
+            rationale = st.text_area(t("Reasoning"), key="alt_rationale", height=120,
                                      placeholder=t("Why this candidate, what was traded away, and what would "
                                                  "have to change for the decision to be revisited."))
             if not decision:
@@ -188,7 +188,7 @@ def render():
 def _results(scores, weights):
     ss = st.session_state
     c1, c2 = st.columns(2)
-    agg_m = c1.radio(t("Aggregate raters by"), ["median", "mean"], horizontal=True, key="alt_agg",
+    agg_m = c1.radio(t("Aggregate raters by"), [t("median"), t("mean")], horizontal=True, key="alt_agg",
                      help=t("Median is robust to a single outlying rater."))
     conc = c2.select_slider("Uncertainty about the weights", options=[5, 10, 20, 50, 100], value=20,
                             key="alt_conc", format_func=lambda v: {5: "very high", 10: "high", 20: "moderate",
@@ -205,7 +205,7 @@ def _results(scores, weights):
     kpi(k[0], top, t("Highest weighted score"), f"{ws.iloc[0]['Score (0–100)']:.0f} / 100")
     kpi(k[1], f"{stab.loc[top, 'P(rank 1) %']:.0f} %", t("Probability it stays first"),
         t("under perturbed weights"))
-    kpi(k[2], len(scores), "Raters", f"{len(agg)} candidates · {agg.shape[1]} criteria")
+    kpi(k[2], len(scores), t("Raters"), f"{len(agg)} candidates · {agg.shape[1]} criteria")
     kpi(k[3], f"{kw['W']:.2f}" if kw else "–", t("Kendall's W (agreement)"),
         (f"p = {kw['p']:.3f}" if kw else "needs ≥ 2 raters"))
     st.write("")

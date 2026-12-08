@@ -7,7 +7,7 @@ from views.ifu.common import csv_button, get_data, page_header, show, t, target_
 
 
 def render():
-    page_header("Imprecision", "Precision",
+    page_header(t("Imprecision"), t("Precision"),
                 "IFU precision studies report the SD of Ct. Here it is expressed as the CV of concentration – the "
                 "quantity an uncertainty budget needs – with a 95 % confidence interval from the number of replicates.")
     p = get_data()
@@ -23,7 +23,7 @@ def render():
     lsel = c2.multiselect(t("Concentration level"), levels, default=levels)
     d = prec[prec["component_short"].isin(sel) & prec["level_class"].isin(lsel)]
 
-    tabs = st.tabs([t("CV per kit"), t("SD Ct → CV"), t("Pooled per kit"), "Table"])
+    tabs = st.tabs([t("CV per kit"), t("SD Ct → CV"), t("Pooled per kit"), t("Table")])
     with tabs[0]:
         show_ci = st.toggle(t("Show 95 % confidence intervals"), value=True)
         show(ch.cv_dots(d, show_ci), key="cvdots")
@@ -39,7 +39,7 @@ def render():
                     "the reason why Ct-based precision claims must be translated before being compared with an APS.")
         cc = st.columns(3)
         sd_in = cc[0].number_input(t("SD Ct"), 0.0, 3.0, 0.30, 0.01)
-        e_in = cc[1].number_input("Efficiency", 0.5, 1.2, float(p.efficiency), 0.01)
+        e_in = cc[1].number_input(t("Efficiency"), 0.5, 1.2, float(p.efficiency), 0.01)
         cc[2].metric(t("CV of concentration"), f"{m.cv_from_sd_ct(sd_in, e_in):.1f} %")
 
     with tabs[2]:
