@@ -34,9 +34,9 @@ def render():
 
     with tabs[1]:
         sp = strain_spread(lod)
-        st.markdown("Ratio between the highest and the lowest LoD reported **by the same kit for the same target "
+        st.markdown(t("Ratio between the highest and the lowest LoD reported **by the same kit for the same target "
                     "and unit**. A large spread means that a single LoD figure does not describe the assay; for "
-                    "the RMP it shows why a commutable, sequence-characterised reference material matters.")
+                    "the RMP it shows why a commutable, sequence-characterised reference material matters."))
         show(ch.lod_spread(sp), key="spread")
         if len(sp):
             st.dataframe(sp, hide_index=True, width="stretch",

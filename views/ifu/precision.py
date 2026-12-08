@@ -8,8 +8,8 @@ from views.ifu.common import csv_button, get_data, page_header, show, t, target_
 
 def render():
     page_header(t("Imprecision"), t("Precision"),
-                "IFU precision studies report the SD of Ct. Here it is expressed as the CV of concentration – the "
-                "quantity an uncertainty budget needs – with a 95 % confidence interval from the number of replicates.")
+                t("IFU precision studies report the SD of Ct. Here it is expressed as the CV of concentration – the "
+                "quantity an uncertainty budget needs – with a 95 % confidence interval from the number of replicates."))
     p = get_data()
     prec = p.precision
     if prec.empty:

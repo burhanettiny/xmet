@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "XMET Metrology Workbench"
-version: 1.6.0
+version: 1.7.0
 date-released: 2026-12-08
 license: MIT
 repository-code: "https://github.com/burhanettiny/xmet"

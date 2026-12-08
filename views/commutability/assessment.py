@@ -40,10 +40,10 @@ def _table(key: str, schema: pd.DataFrame, label: str, help_text: str):
 
 def render():
     page_header(t("Module 7 · WP3"), t("page.commutability.title"),
-                "A material is commutable between two measurement procedures when it behaves, in the "
+                t("A material is commutable between two measurement procedures when it behaves, in the "
                 "comparison of those procedures, like the clinical samples it stands in for. The IFCC "
                 "difference-in-bias approach: fit the clinical samples, then ask whether the material's "
-                "difference from that line is within what clinical samples themselves show.")
+                "difference from that line is within what clinical samples themselves show."))
     with st.sidebar:
         st.markdown(t("**Commutability**"))
         if st.button(t("common.demo"), icon=":material/science:", width="stretch", key="cm_demo"):
@@ -144,9 +144,9 @@ def render():
     with right:
         st.markdown(t("**Difference from the clinical-sample regression**"))
         show(_difference_plot(res, name_x, relative, criterion), key="cm_diff")
-        st.caption("Shaded band: where a further clinical sample would be expected to fall (95 % prediction "
+        st.caption(t("Shaded band: where a further clinical sample would be expected to fall (95 % prediction "
                    "interval). Each material is shown with the 95 % interval of its own difference; the "
-                   "outcome depends on whether that interval lies inside or outside the criterion.")
+                   "outcome depends on whether that interval lies inside or outside the criterion."))
 
     st.markdown(t("**Outcome**"))
     st.dataframe(tab, hide_index=True, width="stretch",

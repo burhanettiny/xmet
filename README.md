@@ -126,12 +126,16 @@ result: see section 1.
 
 The interface is translated into the working languages of the partner institutes — English, German, French,
 Turkish, Korean, Slovenian, Swedish, Italian and Spanish — and the language is chosen in the sidebar.
-Translations live in `locales/*.json`; adding a language means adding one file, and a missing phrase falls
-back to English.
+Every string a user reads is translated — 561 of them in each language, page contents and method explanations
+included. Translations live in `locales/*.json`, keyed on the English source text, so adding a language means
+adding one file and a missing phrase falls back to English rather than showing a key.
 
-Method explanations, the instructions for use and **the contents of every exported file** stay in English, so
-that a report means the same thing in every institute and spreadsheets from different partners remain
-comparable.
+The instructions for use and **the contents of every exported file** stay in English, so that a report means
+the same thing in every institute and spreadsheets from different partners remain comparable. Download file
+names are not translated either.
+
+The translations are the developer's own, not native speakers'. Corrections from the partner institutes are
+welcome: each is one line in `locales/<code>.json`.
 
 ## Instructions for use
 

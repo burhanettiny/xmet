@@ -70,7 +70,7 @@ def render():
 
 def _landing():
     st.markdown(
-        """
+        t("""
 **Module 1 – IVD SoA Explorer** turns the A1.1.4 IFU review workbook into the analyses needed for the
 state-of-the-art assessment:
 
@@ -85,6 +85,6 @@ state-of-the-art assessment:
 | **Report & export** | Self-contained HTML report and Excel workbook of all derived tables |
 
 Upload the workbook in the sidebar or start with the synthetic **Demo** data.
-        """
+        """)
     )
     st.caption(t("The uploaded file is processed in memory for this session only and is not stored on the server."))

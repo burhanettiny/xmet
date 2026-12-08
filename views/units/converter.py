@@ -25,10 +25,10 @@ BASIS_NOTE = {
 
 def render():
     page_header(t("Module 8 · A2.2.4 · A2.2.5"), t("page.units.title"),
-                "The same material can be reported in copies, in mass, in amount of substance, in genome "
+                t("The same material can be reported in copies, in mass, in amount of substance, in genome "
                 "equivalents, in colony-forming units or in International Units. Those conversions are not "
                 "all of the same kind: some are exact, some rest on a convention, some need a property of "
-                "the particular organism, and some do not exist.")
+                "the particular organism, and some do not exist."))
     t1, t2, t3, t4 = st.tabs([t("Convert"), t("Through the workflow"), t("Nomenclature"), t("Unit reference")])
     with t1:
         _convert()
@@ -41,9 +41,9 @@ def render():
         ref = un.unit_reference()
         st.dataframe(ref, hide_index=True, width="stretch")
         csv_button(ref, "unit_reference.csv")
-        st.caption("A unit marked *not available* is not an obstacle to be worked around. Infectivity units "
+        st.caption(t("A unit marked *not available* is not an obstacle to be worked around. Infectivity units "
                    "count what grows or infects; no general relation to a number of molecules exists, and "
-                   "inventing one would misstate the measurand.")
+                   "inventing one would misstate the measurand."))
 
 
 def _convert():
@@ -102,8 +102,8 @@ def _convert():
 
 
 def _workflow():
-    st.markdown("How a concentration in the sample becomes copies in one reaction. Recovery is stated, not "
-                "assumed: unless you have measured it, leave it at 1 and read the result as an upper bound.")
+    st.markdown(t("How a concentration in the sample becomes copies in one reaction. Recovery is stated, not "
+                "assumed: unless you have measured it, leave it at 1 and read the result as an upper bound."))
     c = st.columns(4)
     conc = c[0].number_input(t("Copies/µL in the sample"), 0.0, 1e12, value=None, step=1.0, format="%g",
                              placeholder=t("your result"), key="un_wc")
@@ -138,9 +138,9 @@ def _workflow():
 
 
 def _nomenclature():
-    st.markdown("A result is only interpretable if the kind of quantity is named. 'Copies' is a number, not "
+    st.markdown(t("A result is only interpretable if the kind of quantity is named. 'Copies' is a number, not "
                 "a unit; an International Unit is traceable to a standard preparation rather than to the SI; "
-                "and a mass concentration of a nucleic acid depends on the molecule's length.")
+                "and a mass concentration of a nucleic acid depends on the molecule's length."))
     st.dataframe(un.nomenclature_table(), hide_index=True, width="stretch",
                  column_config={"Note": st.column_config.TextColumn(width="large")})
     st.markdown(t("**Compose a measurand name**"))

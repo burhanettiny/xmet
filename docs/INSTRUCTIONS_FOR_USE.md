@@ -201,14 +201,20 @@ The interface is available in the working languages of the partner institutes: E
 Turkish, Korean, Slovenian, Swedish, Italian and Spanish. Choose one in the sidebar; the choice lasts for
 the session.
 
-Three things stay in English on purpose:
+The whole interface is translated, method explanations included. Two things stay in English on purpose:
 
-* the explanations of the methods, which use terms that are standard in English in metrology and would lose
-  precision in translation;
 * these instructions;
 * **the contents of every exported file**. A report produced in Ljubljana and read in Seoul has to mean the
   same thing, and a spreadsheet whose column headings change with the author's interface setting cannot be
   compared with another. Exports are therefore always in English, whatever language the interface is in.
+
+Download file names are not translated either, so that the same analysis does not arrive in a partner's inbox
+under nine different names. Symbols, the sheet names of the A1.1.4 workbook and the bibliography are left as
+they are.
+
+The translations were made by the developer, not by native speakers of each language. The terminology follows
+the ISO and JCGM vocabulary where it exists, but a partner institute reading its own language will be a better
+judge: corrections are welcome through the repository, and each one is a single line in `locales/<code>.json`.
 
 A translation that is missing a phrase falls back to English rather than showing a blank, so a partially
 translated interface stays readable.
@@ -275,7 +281,7 @@ Run the suite with `pytest -q` after `pip install -r requirements-dev.txt`.
 | Item | Value |
 |---|---|
 | Name | XMET Metrology Workbench |
-| Version | 1.6.0 |
+| Version | 1.7.0 |
 | Repository | https://github.com/burhanettiny/xmet |
 | Licence | MIT |
 | Author | Burhanettin Yalçınkaya, TÜBİTAK UME, Bioanalysis Laboratory |
@@ -307,6 +313,7 @@ Do not attach confidential or consortium data to an issue.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.7.0 | 2026-12-08 | Interface fully translated: 561 strings in each of the nine languages, page contents included. |
 | 1.6.0 | 2026-12-04 | Gapped alignment in the variant module; value-assignment report for dPCR; decision record for the altNAAT selector. |
 | 1.5.0 | 2026-12-04 | Quantity converter added (eight modules); interface available in nine languages. |
 | 1.4.0 | 2026-12-03 | Commutability module added (seven modules). |

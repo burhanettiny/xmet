@@ -13,9 +13,9 @@ EMPTY = pd.DataFrame({"Group": pd.Series(dtype=str), "Pathogen": pd.Series(dtype
 
 def render():
     page_header(t("Real-world performance"), t("EQA versus IFU precision"),
-                "External quality assessment shows the dispersion between laboratories in routine use. Comparing it "
+                t("External quality assessment shows the dispersion between laboratories in routine use. Comparing it "
                 "with the reproducibility claimed in the IFUs estimates how much of the observed variability is due "
-                "to the kit itself and how much to everything else (extraction, operators, instruments, matrix).")
+                "to the kit itself and how much to everything else (extraction, operators, instruments, matrix)."))
     p = get_data()
     eqa = p.eqa
     if eqa.empty or eqa["robust_sd_ct"].notna().sum() == 0:

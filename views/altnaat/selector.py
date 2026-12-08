@@ -33,9 +33,9 @@ def _sync_scores():
 def render():
     _init()
     page_header(t("Module 2 · A3.5.8 · Alternative NAAT technologies"), t("page.altnaat.title"),
-                "A transparent multi-criteria decision: partners score each candidate on anchored 1–5 scales; the "
+                t("A transparent multi-criteria decision: partners score each candidate on anchored 1–5 scales; the "
                 "app aggregates the scores, weights them, tests whether the ranking survives other reasonable "
-                "weightings and measures how much the raters agree.")
+                "weightings and measures how much the raters agree."))
     with st.sidebar:
         st.markdown(t("**altNAAT selector**"))
         if st.button(t("common.demo"), icon=":material/science:", width="stretch",
@@ -151,12 +151,12 @@ def render():
                        "criteria and candidates – the data behind the selection."))
 
             st.markdown(t("##### Decision record"))
-            st.caption("A score is evidence for a decision, not the decision. Write down what was decided "
+            st.caption(t("A score is evidence for a decision, not the decision. Write down what was decided "
                        "and why, and the record carries both: the reasoning, the criteria and weights it "
                        "rested on, how far the ranking survives a change in those weights, where the raters "
                        "disagreed, and every individual score. A single self-contained HTML file that opens "
                        "without a network connection and prints to PDF. Its contents are in English "
-                       "whatever language the interface is in.")
+                       "whatever language the interface is in."))
             d1, d2 = st.columns(2)
             decision = d1.text_input(t("Decision taken"), key="alt_decision",
                                      placeholder=t("e.g. Technology E is taken forward to the feasibility study"))

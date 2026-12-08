@@ -76,9 +76,9 @@ def render():
     st.subheader(t("2 · Uncertainty budget along the calibration hierarchy"), anchor=False)
     st.markdown(t("Each level adds its own value-assignment uncertainty; the result of a routine measurement carries "
                 "the combined uncertainty of the chain **plus** the kit's imprecision."))
-    st.caption("The levels below are the structure of an ISO 17511 hierarchy, not a proposal: no uncertainty is "
+    st.caption(t("The levels below are the structure of an ISO 17511 hierarchy, not a proposal: no uncertainty is "
                "pre-filled. Enter a value for each level you can support, and leave the others empty — empty "
-               "levels are left out of the budget rather than assumed to be zero.")
+               "levels are left out of the budget rather than assumed to be zero."))
     use_derived = st.toggle(t("Set the RMP level to its maximum allowed value (u = f × APS)"), value=True)
     rmp_default = ref["u_ref"] if use_derived else protocol_U / 2
     base = pd.DataFrame({"Level": [n for n, _ in DEFAULT_CHAIN],

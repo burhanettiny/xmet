@@ -64,9 +64,9 @@ def _rule_inputs(u: float, prefix: str):
 
 def render():
     page_header(t("Module 5 · A2.5.2–A2.5.4 · Deliverable D5"), t("page.conformity.title"),
-                "A result that sits close to a specification limit cannot be judged without its uncertainty. "
+                t("A result that sits close to a specification limit cannot be judged without its uncertainty. "
                 "This module applies the JCGM 106 framework: conformance probability, guard bands, specific and "
-                "global risks, and whether a measurement procedure is fit for its maximum permissible uncertainty.")
+                "global risks, and whether a measurement procedure is fit for its maximum permissible uncertainty."))
     t1, t2, t3, t4 = st.tabs([t("Single result"), t("Risk analysis"), t("Batch of results"), t("Procedure vs MPU")])
     with t1:
         _single()
@@ -166,9 +166,9 @@ def _decision_figure(a):
 # ---------------------------------------------------------------------------
 
 def _risk():
-    st.markdown("Specific risk concerns one result. **Global risk** is the risk over the whole population of "
+    st.markdown(t("Specific risk concerns one result. **Global risk** is the risk over the whole population of "
                 "items tested, and needs a prior: what the distribution of true values looks like before "
-                "measurement.")
+                "measurement."))
     limits = _limits_inputs("r")
     if limits is None:
         return
@@ -327,9 +327,9 @@ def _capability():
     st.write("")
     st.dataframe(cap.summary(), hide_index=True, width="content")
     st.markdown(t("**What the uncertainty costs at the specification limit**"))
-    st.caption("With a two-sided specification expressed as ± the APS around a target value, the guard band "
+    st.caption(t("With a two-sided specification expressed as ± the APS around a target value, the guard band "
                "needed for a given risk consumes part of the tolerance. The acceptance interval closes "
-               "completely once the guard band reaches the half-width.")
+               "completely once the guard band reaches the half-width."))
     rows = []
     half = aps  # tolerance half-width in the same % units
     for risk in (0.10, 0.05, 0.025, 0.01):

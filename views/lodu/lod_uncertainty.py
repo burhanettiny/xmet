@@ -21,10 +21,10 @@ def _analyse(df_json: str, link, q, u_sys, u_rand, n_mc):
 
 def render():
     page_header(t("Module 4 · A3.5.9 · Qualitative tests and altNAATs"), t("page.lodu.title"),
-                "Detection probability is modelled against log concentration. Besides the usual statistical "
+                t("Detection probability is modelled against log concentration. Besides the usual statistical "
                 "interval, the uncertainty of the concentrations themselves – typically assigned by dPCR – is "
                 "propagated into the LoD, separating a systematic part common to all levels from random "
-                "per-level dilution errors.")
+                "per-level dilution errors."))
     st.session_state.setdefault("lu_base", SCHEMA.copy())
     with st.sidebar:
         st.markdown(t("**LoD uncertainty**"))

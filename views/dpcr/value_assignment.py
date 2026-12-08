@@ -72,9 +72,9 @@ def render():
     if st.session_state.get("dp_is_demo"):
         synthetic_banner("Computer-generated partition counts and study data are loaded")
     st.markdown(t("##### Instrument and assay settings"))
-    st.caption("Nothing here is pre-filled: every value is a property of your own system and has to be measured "
+    st.caption(t("Nothing here is pre-filled: every value is a property of your own system and has to be measured "
                "or estimated by you. The partition volume in particular should be your own measured value, not "
-               "the manufacturer's nominal figure.")
+               "the manufacturer's nominal figure."))
     c = st.columns(6)
     v_nl = c[0].number_input(t("Partition volume V (nL)"), 0.0001, 100.0, value=None, step=0.01, format="%.4f",
                              key="dp_v_nl", placeholder=t("measured"))
@@ -120,10 +120,10 @@ def render():
         excel_button(sheets, "XMET_dPCR_value_assignment.xlsx", t("Download value-assignment record (.xlsx)"))
 
         st.markdown(t("##### Report"))
-        st.caption("A single self-contained HTML file: the settings, the studies behind each uncertainty "
+        st.caption(t("A single self-contained HTML file: the settings, the studies behind each uncertainty "
                    "component, the budget, the figures and the data they were computed from. It opens "
                    "without a network connection and prints to PDF, so it can be attached to a certificate "
-                   "or a deliverable. The contents are in English whatever language the interface is in.")
+                   "or a deliverable. The contents are in English whatever language the interface is in."))
         rc1, rc2 = st.columns(2)
         material = rc1.text_input(t("Material or batch identifier"), key="dp_material",
                                   placeholder=t("e.g. UME CRM 1312, batch 03"))

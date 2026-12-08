@@ -31,9 +31,9 @@ def _run(oligo_records, seq_items, max_mm, win, indels=False):
 
 def render():
     page_header(t("Module 6 · A1.5.2 · Rapid response"), t("page.variant.title"),
-                "When a new variant sequence appears, which assays would still detect it? Upload your own "
+                t("When a new variant sequence appears, which assays would still detect it? Upload your own "
                 "oligonucleotides and the sequences you want to test; the module places each oligo on both "
-                "strands, maps the mismatches and reports where they fall relative to the 3' end.")
+                "strands, maps the mismatches and reports where they fall relative to the 3' end."))
     st.caption(t("No primer, probe or pathogen sequence is built into this tool. Everything analysed here comes "
                "from the files you upload, and nothing is stored after the session."))
 
@@ -51,10 +51,10 @@ def render():
                            help=t("An ungapped scan cannot resolve insertions or deletions inside a binding "
                                 "site; such targets exceed the limit and are reported as not found."))
         indels = st.toggle(t("Resolve insertions and deletions"), value=False,
-                           help="Re-examines only the placements the ungapped scan could not make, with a "
+                           help=t("Re-examines only the placements the ungapped scan could not make, with a "
                                 "semi-global alignment that allows gaps. An indel inside the binding site is "
                                 "then reported as such instead of as a failure. Slower, because the "
-                                "alignment is run for every unresolved oligo and sequence.")
+                                "alignment is run for every unresolved oligo and sequence."))
         win = st.slider(t("Length of the 3'-end window (nt)"), 2, 10, 5,
                         help=t("A mismatch inside this window, but not at the terminal base, is reported "
                              "separately because it impairs extension without abolishing it."))
@@ -98,7 +98,7 @@ def render():
 def _empty_state():
     a, b = st.columns([3, 2], gap="large")
     with a:
-        st.markdown("""
+        st.markdown(t("""
 #### What to upload
 
 **1 · Oligo table** (`.xlsx` or `.csv`) with four columns:
@@ -120,9 +120,9 @@ reference sequences you want to compare them with. Several files can be uploaded
 * the amplicon length implied by the primer positions, as a check that the pair is correctly oriented;
 * the metrological consequence, expressed as the factor by which a given delay in amplification would
   make the measured quantity and the detection limit shift.
-        """)
+        """))
     with b:
-        st.markdown("""
+        st.markdown(t("""
 #### How the matching works
 
 Each oligo is slid along both strands of each target and the placement with the fewest mismatches
@@ -145,7 +145,7 @@ A mismatch is classified by where it sits in a primer, because the 3' end is wha
 extends from: a terminal mismatch is the most damaging, a mismatch inside the last few bases is
 serious, and one near the 5' end is often tolerated. For probes the position carries no such
 hierarchy, so any mismatch is reported together.
-        """)
+        """))
         st.info(t("Upload both files in the sidebar to begin."), icon=":material/upload_file:")
 
 
@@ -166,8 +166,8 @@ def _overview(oligos, seqs, roll):
     show(_stacked(inc.category_matrix(roll)), key="vr_stack")
     st.dataframe(incl, hide_index=True, width="stretch",
                  column_config={"Within the chosen rule (%)": st.column_config.NumberColumn(format="%.0f")})
-    st.caption("The rule counts a perfect match, or a mismatch away from the 3' end, as covered. Anything "
-               "else should be confirmed experimentally before the assay is relied on for that variant.")
+    st.caption(t("The rule counts a perfect match, or a mismatch away from the 3' end, as covered. Anything "
+               "else should be confirmed experimentally before the assay is relied on for that variant."))
     worst = roll[roll["Worst category"].isin(["3'-terminal mismatch", "Not found", "Mismatch in the last 5 nt",
                                               "Mismatch present"])]
     if len(worst):
@@ -262,9 +262,9 @@ def _all_results(results, roll):
 
 
 def _consequence(results, roll, oligos, seqs):
-    st.markdown("A mismatch does not simply switch detection on or off: it delays amplification. If your own "
+    st.markdown(t("A mismatch does not simply switch detection on or off: it delays amplification. If your own "
                 "experiments show that a given mismatch costs a certain number of cycles, the measured "
-                "quantity is low, and the detection limit high, by the same factor.")
+                "quantity is low, and the detection limit high, by the same factor."))
     c = st.columns(3)
     dct = c[0].number_input(t("Delay caused by the mismatch, ΔCt (cycles)"), 0.0, 15.0, value=None, step=0.5,
                             placeholder=t("from your own experiments"),

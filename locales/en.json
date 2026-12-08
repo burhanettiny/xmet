@@ -50,7 +50,7 @@
   "module.units.name": "Quantity Converter",
   "module.units.desc": "Conversion between copies, mass, amount of substance, genome equivalents, CFU and IU, with every step and what it rests on made explicit.",
   "common.language": "Language",
-  "common.language_note": "The interface is translated. Method explanations, the instructions for use and the contents of every exported file stay in English, so that a report means the same in every institute.",
+  "common.language_note": "The whole interface is translated. Only the instructions for use and the contents of every exported file stay in English, so that a report means the same in every institute. Translations were made by the developer, not by native speakers: corrections from the partner institutes are welcome through the repository.",
   "common.demo": "Load synthetic example",
   "common.demo_short": "Demo",
   "common.clear": "Clear",
