@@ -36,17 +36,17 @@ def _checks(data_hash: str, _p: Processed):
 def ifu_sidebar():
     """Sidebar controls of the IFU module (file upload and analysis settings)."""
     with st.sidebar:
-        st.markdown("**IFU review workbook**")
-        up = st.file_uploader("A1.1.4 IFU review workbook (.xlsx)", type=["xlsx"], key="ifu_upload",
+        st.markdown(t("**IFU review workbook**"))
+        up = st.file_uploader(t("A1.1.4 IFU review workbook (.xlsx)"), type=["xlsx"], key="ifu_upload",
                               label_visibility="collapsed",
-                              help="The data-collection template agreed in A1.1.4. The file is processed in memory "
-                                   "for this session only and is not stored.")
+                              help=t("The data-collection template agreed in A1.1.4. The file is processed in memory "
+                                   "for this session only and is not stored."))
         if up is not None:
             st.session_state["file_bytes"] = up.getvalue()
             st.session_state["file_name"] = up.name
         c1, c2 = st.columns(2)
         if c1.button(t("common.demo_short"), width="stretch", icon=":material/science:", key="ifu_demo",
-                     help="Load a synthetic workbook (fictitious kits) to explore the module."):
+                     help=t("Load a synthetic workbook (fictitious kits) to explore the module.")):
             st.session_state["file_bytes"] = DEMO.read_bytes()
             st.session_state["file_name"] = "demo_workbook.xlsx (synthetic)"
         if c2.button(t("common.clear"), width="stretch", icon=":material/close:", key="ifu_clear",
@@ -58,12 +58,12 @@ def ifu_sidebar():
             st.caption(f"Loaded: **{st.session_state['file_name']}**")
         st.markdown(f"**{t('common.settings')}**")
         st.session_state.setdefault("efficiency", 1.00)
-        st.slider("Default amplification efficiency E", 0.80, 1.05, key="efficiency", step=0.01,
-                  help="Used to convert SD of Ct into CV of concentration when the IFU does not state the "
-                       "efficiency (1.00 = 100 %, i.e. doubling per cycle).")
-        st.toggle("Only independently re-checked kits", key="only_checked",
-                  help="Restrict LoD and precision analyses to kits recorded in 7_Verification_log or marked "
-                       "verified – recommended for figures used in deliverables.")
+        st.slider(t("Default amplification efficiency E"), 0.80, 1.05, key="efficiency", step=0.01,
+                  help=t("Used to convert SD of Ct into CV of concentration when the IFU does not state the "
+                       "efficiency (1.00 = 100 %, i.e. doubling per cycle)."))
+        st.toggle(t("Only independently re-checked kits"), key="only_checked",
+                  help=t("Restrict LoD and precision analyses to kits recorded in 7_Verification_log or marked "
+                       "verified – recommended for figures used in deliverables."))
 
 
 sidebar = ifu_sidebar  # backwards compatibility
@@ -96,8 +96,8 @@ def checks_for(p: Processed) -> pd.DataFrame:
 
 
 def no_data():
-    st.info("Upload the A1.1.4 IFU review workbook in the sidebar, or load the synthetic **Demo data** to explore "
-            "the application.", icon=":material/upload_file:")
+    st.info(t("Upload the A1.1.4 IFU review workbook in the sidebar, or load the synthetic **Demo data** to explore "
+            "the application."), icon=":material/upload_file:")
     st.stop()
 
 

@@ -47,12 +47,12 @@ def _table(name: str, label: str, help_text: str):
 
 
 def render():
-    page_header("Module 3 · A1.4.7 · A1.5.4 · A2.2.6", t("page.dpcr.title"),
-                "From partition counts to an assigned copy-number concentration with a complete uncertainty budget: "
+    page_header(t("Module 3 · A1.4.7 · A1.5.4 · A2.2.6"), t("page.dpcr.title"),
+                t("From partition counts to an assigned copy-number concentration with a complete uncertainty budget: "
                 "counting statistics, partition volume, pipetting and dilution, then characterisation, homogeneity "
-                "and stability of the reference material.")
+                "and stability of the reference material."))
     with st.sidebar:
-        st.markdown("**dPCR value assignment**")
+        st.markdown(t("**dPCR value assignment**"))
         if st.button(t("common.demo"), icon=":material/science:", width="stretch", key="dp_demo"):
             for k, v in dpcr.demo_data().items():
                 st.session_state[f"dp_{k}"] = v
@@ -71,24 +71,24 @@ def render():
 
     if st.session_state.get("dp_is_demo"):
         synthetic_banner("Computer-generated partition counts and study data are loaded")
-    st.markdown("##### Instrument and assay settings")
+    st.markdown(t("##### Instrument and assay settings"))
     st.caption("Nothing here is pre-filled: every value is a property of your own system and has to be measured "
                "or estimated by you. The partition volume in particular should be your own measured value, not "
                "the manufacturer's nominal figure.")
     c = st.columns(6)
-    v_nl = c[0].number_input("Partition volume V (nL)", 0.0001, 100.0, value=None, step=0.01, format="%.4f",
+    v_nl = c[0].number_input(t("Partition volume V (nL)"), 0.0001, 100.0, value=None, step=0.01, format="%.4f",
                              key="dp_v_nl", placeholder="measured")
-    u_v = c[1].number_input("u(V) relative (%)", 0.0, 50.0, value=None, step=0.1, key="dp_u_v",
+    u_v = c[1].number_input(t("u(V) relative (%)"), 0.0, 50.0, value=None, step=0.1, key="dp_u_v",
                             placeholder="required",
-                            help="Systematic: it does not average out over replicates or days.")
-    v_rxn = c[2].number_input("Reaction volume (µL)", 0.1, 200.0, value=None, step=0.5, key="dp_v_rxn",
+                            help=t("Systematic: it does not average out over replicates or days."))
+    v_rxn = c[2].number_input(t("Reaction volume (µL)"), 0.1, 200.0, value=None, step=0.5, key="dp_v_rxn",
                               placeholder="required")
-    v_tmp = c[3].number_input("Template volume (µL)", 0.01, 200.0, value=None, step=0.5, key="dp_v_tmp",
+    v_tmp = c[3].number_input(t("Template volume (µL)"), 0.01, 200.0, value=None, step=0.5, key="dp_v_tmp",
                               placeholder="required")
-    u_tmp = c[4].number_input("u(template pipetting) (%)", 0.0, 20.0, value=None, step=0.1, key="dp_u_tmp",
+    u_tmp = c[4].number_input(t("u(template pipetting) (%)"), 0.0, 20.0, value=None, step=0.1, key="dp_u_tmp",
                               placeholder="required")
-    dil = c[5].number_input("Dilution factor", 1.0, 1e9, value=1.0, step=1.0, format="%g", key="dp_dil",
-                            help="1 means the sample was measured undiluted.")
+    dil = c[5].number_input(t("Dilution factor"), 1.0, 1e9, value=1.0, step=1.0, format="%g", key="dp_dil",
+                            help=t("1 means the sample was measured undiluted."))
     missing = [n for n, v in [("partition volume", v_nl), ("u(V)", u_v), ("reaction volume", v_rxn),
                               ("template volume", v_tmp), ("u(template pipetting)", u_tmp)] if v is None]
     if missing:
@@ -98,7 +98,7 @@ def render():
         return
     st.session_state["dp_settings"] = dict(v_nl=v_nl, u_v=u_v, v_rxn=v_rxn, v_tmp=v_tmp, u_tmp=u_tmp, dil=dil)
 
-    t1, t2, t3, t4 = st.tabs(["Single reaction", "Replicate reactions", "RM uncertainty budget", "Export"])
+    t1, t2, t3, t4 = st.tabs([t("Single reaction"), t("Replicate reactions"), t("RM uncertainty budget"), "Export"])
     with t1:
         _single(v_nl, u_v, v_rxn, v_tmp, u_tmp, dil)
     with t2:
@@ -117,19 +117,19 @@ def render():
             sheets["RM_budget"] = budget
             if statement:
                 sheets["Statement"] = pd.DataFrame({"Assigned value": [statement]})
-        excel_button(sheets, "XMET_dPCR_value_assignment.xlsx", "Download value-assignment record (.xlsx)")
+        excel_button(sheets, "XMET_dPCR_value_assignment.xlsx", t("Download value-assignment record (.xlsx)"))
 
-        st.markdown("##### Report")
+        st.markdown(t("##### Report"))
         st.caption("A single self-contained HTML file: the settings, the studies behind each uncertainty "
                    "component, the budget, the figures and the data they were computed from. It opens "
                    "without a network connection and prints to PDF, so it can be attached to a certificate "
                    "or a deliverable. The contents are in English whatever language the interface is in.")
         rc1, rc2 = st.columns(2)
-        material = rc1.text_input("Material or batch identifier", key="dp_material",
-                                  placeholder="e.g. UME CRM 1312, batch 03")
-        operator = rc2.text_input("Prepared by", key="dp_operator", placeholder="name and institute")
+        material = rc1.text_input(t("Material or batch identifier"), key="dp_material",
+                                  placeholder=t("e.g. UME CRM 1312, batch 03"))
+        operator = rc2.text_input(t("Prepared by"), key="dp_operator", placeholder=t("name and institute"))
         if budget is None:
-            st.info("Fill in at least one study block on the previous tab to produce a report.",
+            st.info(t("Fill in at least one study block on the previous tab to produce a report."),
                     icon=":material/description:")
         else:
             data = {n: d for n, d in sheets.items() if n not in ("Settings", "RM_budget", "Statement")}
@@ -140,7 +140,7 @@ def render():
                 short_stability=ctx.get("short_stability"), replicates=rep_res,
                 figures=ctx.get("figures"), data=data, material=material, operator=operator,
                 synthetic=bool(st.session_state.get("dp_is_demo")))
-            st.download_button("Download value-assignment report (.html)", report.encode("utf-8"),
+            st.download_button(t("Download value-assignment report (.html)"), report.encode("utf-8"),
                                file_name="XMET_dPCR_value_assignment_report.html", mime="text/html",
                                icon=":material/download:", width="stretch")
 
@@ -149,38 +149,38 @@ def render():
 
 def _single(v_nl, u_v, v_rxn, v_tmp, u_tmp, dil):
     c = st.columns([1, 1, 1, 2])
-    n = c[0].number_input("Accepted partitions n", 1, 10_000_000, value=None, step=100, key="dp_n",
-                          placeholder="from the run")
-    k = c[1].number_input("Positive partitions k", 0, 10_000_000, value=None, step=10, key="dp_k",
-                          placeholder="from the run")
-    u_dil = c[2].number_input("u(dilution) (%)", 0.0, 20.0, value=None, step=0.1, key="dp_u_dil",
+    n = c[0].number_input(t("Accepted partitions n"), 1, 10_000_000, value=None, step=100, key="dp_n",
+                          placeholder=t("from the run"))
+    k = c[1].number_input(t("Positive partitions k"), 0, 10_000_000, value=None, step=10, key="dp_k",
+                          placeholder=t("from the run"))
+    u_dil = c[2].number_input(t("u(dilution) (%)"), 0.0, 20.0, value=None, step=0.1, key="dp_u_dil",
                               placeholder="required")
     if n is None or k is None or u_dil is None:
-        st.info("Enter the partition counts of one reaction and the uncertainty of its dilution.",
+        st.info(t("Enter the partition counts of one reaction and the uncertainty of its dilution."),
                 icon=":material/edit:")
         return
     if k <= 0 or k >= n:
-        st.error("k must be between 1 and n − 1 (no positive or all positive partitions cannot be quantified).")
+        st.error(t("k must be between 1 and n − 1 (no positive or all positive partitions cannot be quantified)."))
         return
     r = dpcr.Reaction(k, n, v_nl, u_v, v_rxn, v_tmp, u_tmp, dil, u_dil)
     lo, hi = dpcr.wilson_ci(k, n)
     m = st.columns(4)
-    kpi(m[0], f"{r.lam:.4f}", "λ (copies per partition)", f"p = {k / n:.4f}")
-    kpi(m[1], f"{r.c_reaction:,.1f}", "copies/µL in reaction")
-    kpi(m[2], f"{r.c_sample:,.1f}", "copies/µL in sample", f"× {v_rxn / v_tmp:g} (V_r/V_t) × {dil:g}")
-    kpi(m[3], f"{r.u_combined():.2f} %", "Combined u_rel", f"U (k = 2) = {2 * r.u_combined():.2f} %")
+    kpi(m[0], f"{r.lam:.4f}", t("λ (copies per partition)"), f"p = {k / n:.4f}")
+    kpi(m[1], f"{r.c_reaction:,.1f}", t("copies/µL in reaction"))
+    kpi(m[2], f"{r.c_sample:,.1f}", t("copies/µL in sample"), f"× {v_rxn / v_tmp:g} (V_r/V_t) × {dil:g}")
+    kpi(m[3], f"{r.u_combined():.2f} %", t("Combined u_rel"), f"U (k = 2) = {2 * r.u_combined():.2f} %")
     st.write("")
     a, b = st.columns(2, gap="large")
     bud = r.budget()
     with a:
-        st.markdown("**Uncertainty budget of one reaction**")
+        st.markdown(t("**Uncertainty budget of one reaction**"))
         show(cc.hbar_interval(bud["Component"], bud["u_rel (%)"], xlabel="Relative standard uncertainty (%)",
                               fmt=".2f"), key="dp_bud")
         st.dataframe(bud, hide_index=True, width="stretch",
                      column_config={"u_rel (%)": st.column_config.NumberColumn(format="%.3f"),
                                     "Contribution to variance (%)": st.column_config.NumberColumn(format="%.1f")})
     with b:
-        st.markdown("**Counting precision vs. occupancy**")
+        st.markdown(t("**Counting precision vs. occupancy**"))
         lam_axis = np.linspace(0.02, 5, 300)
         fig = go.Figure()
         for i, nn in enumerate([max(n // 2, 100), n, n * 2]):
@@ -202,7 +202,7 @@ def _single(v_nl, u_v, v_rxn, v_tmp, u_tmp, dil):
         st.caption(f"95 % Wilson interval of the positive fraction: {lo:.4f}–{hi:.4f}. Counting precision is best "
                    "near λ ≈ 1.6; at very low or very high occupancy it deteriorates quickly.")
 
-    with st.expander("Monte Carlo check (GUM Supplement 1)"):
+    with st.expander(t("Monte Carlo check (GUM Supplement 1)")):
         mc = r.monte_carlo()
         st.markdown(f"MC: mean {mc['mean']:,.1f} copies/µL, u_rel **{mc['u_rel']:.2f} %**, 95 % coverage interval "
                     f"{mc['lo95']:,.1f}–{mc['hi95']:,.1f}. GUM (first-order): u_rel **{r.u_combined():.2f} %**. "
@@ -221,51 +221,51 @@ def _single(v_nl, u_v, v_rxn, v_tmp, u_tmp, dil):
 
 
 def _replicates(v_nl, v_rxn, v_tmp, dil):
-    st.markdown("One row per reaction (well). The observed dispersion is compared with what partition counting "
+    st.markdown(t("One row per reaction (well). The observed dispersion is compared with what partition counting "
                 "alone would produce; excess dispersion points to pipetting, partition-volume variation or "
-                "sample inhomogeneity.")
+                "sample inhomogeneity."))
     df = _table("replicates", "replicate counts", "k = positive, n = accepted partitions")
     res = dpcr.replicate_analysis(df, v_nl, v_rxn, v_tmp, dil)
     if res.get("N", 0) < 2:
-        st.info("Enter at least two reactions.")
+        st.info(t("Enter at least two reactions."))
         return res
     m = st.columns(4)
-    kpi(m[0], f"{res['mean']:,.1f}", "Mean copies/µL (sample)", f"N = {res['N']} reactions")
-    kpi(m[1], f"{res['cv']:.2f} %", "Observed CV", f"u(mean) = {res['u_mean_rel']:.2f} %")
-    kpi(m[2], f"{res['cv_expected']:.2f} %", "Expected CV from counting")
+    kpi(m[0], f"{res['mean']:,.1f}", t("Mean copies/µL (sample)"), f"N = {res['N']} reactions")
+    kpi(m[1], f"{res['cv']:.2f} %", t("Observed CV"), f"u(mean) = {res['u_mean_rel']:.2f} %")
+    kpi(m[2], f"{res['cv_expected']:.2f} %", t("Expected CV from counting"))
     flag = res["p_overdispersion"] < 0.05
-    kpi(m[3], f"{res['dispersion_ratio']:.2f}", "Dispersion ratio (obs²/exp²)",
+    kpi(m[3], f"{res['dispersion_ratio']:.2f}", t("Dispersion ratio (obs²/exp²)"),
         (f"over-dispersed, p = {res['p_overdispersion']:.3f}; extra CV {res['cv_extra']:.2f} %" if flag
          else f"consistent with counting, p = {res['p_overdispersion']:.2f}"))
-    t = res["table"]
+    tbl = res["table"]
     fig = go.Figure()
     mean = res["mean"]
     band = mean * 2 * res["cv_expected"] / 100
     fig.add_hrect(y0=mean - band, y1=mean + band, fillcolor="rgba(42,120,214,0.10)", line_width=0)
     fig.add_hline(y=mean, line=dict(color=INK2, width=1.5))
     fig.add_trace(go.Scatter(
-        x=t.get("well", pd.Series(range(len(t)))).astype(str), y=t["c_sample"], mode="markers",
+        x=tbl.get("well", pd.Series(range(len(tbl)))).astype(str), y=tbl["c_sample"], mode="markers",
         marker=dict(color=SERIES[0], size=11, line=dict(color=SURFACE, width=2)),
-        error_y=dict(type="data", array=t["c_sample"] * 2 * t["u_count (%)"] / 100, color=MUTED, thickness=1.5),
+        error_y=dict(type="data", array=tbl["c_sample"] * 2 * tbl["u_count (%)"] / 100, color=MUTED, thickness=1.5),
         hovertemplate="%{x}: %{y:,.1f} copies/µL<extra></extra>"))
     fig.update_yaxes(title="copies/µL in sample")
     fig.update_xaxes(title="Reaction")
     show(base_layout(fig, None, height=340, legend=False), key="dp_rep")
-    st.caption("Shaded band: mean ± 2 × CV expected from partition counting. Error bars: ±2u from counting per "
-               "reaction.")
+    st.caption(t("Shaded band: mean ± 2 × CV expected from partition counting. Error bars: ±2u from counting per "
+               "reaction."))
     return res
 
 
 def _rm_budget(u_v):
     ctx: dict = {}
     figs: list = []
-    st.markdown("Each block is optional – fill in what applies to your material. Values may be in any "
-                "concentration unit as long as each table is internally consistent; results are relative.")
+    st.markdown(t("Each block is optional – fill in what applies to your material. Values may be in any "
+                "concentration unit as long as each table is internally consistent; results are relative."))
     comps = {}
     statement = None
     a, b = st.columns(2, gap="large")
     with a:
-        st.markdown("##### Characterisation (value assignment)")
+        st.markdown(t("##### Characterisation (value assignment)"))
         ch = _table("characterisation", "characterisation data", "run = day/run/laboratory, value = concentration")
         rc = dpcr.characterisation(ch, "run", "value")
         if rc:
@@ -276,12 +276,12 @@ def _rm_budget(u_v):
             ctx["characterisation"] = rc
             if u_v:
                 comps["Characterisation – partition volume (systematic)"] = u_v
-            extra = st.number_input("Other systematic terms in value assignment (%)", 0.0, 50.0, 0.0, 0.1,
-                                    help="E.g. extraction recovery, RT efficiency, assay bias between targets.")
+            extra = st.number_input(t("Other systematic terms in value assignment (%)"), 0.0, 50.0, 0.0, 0.1,
+                                    help=t("E.g. extraction recovery, RT efficiency, assay bias between targets."))
             if extra:
                 comps["Characterisation – other systematic"] = extra
     with b:
-        st.markdown("##### Between-unit homogeneity")
+        st.markdown(t("##### Between-unit homogeneity"))
         hm = _table("homogeneity", "homogeneity data", "unit = unit/vial ID, value = result (replicates per unit)")
         rh = dpcr.homogeneity(hm, "unit", "value")
         if rh:
@@ -292,9 +292,9 @@ def _rm_budget(u_v):
             figs.append(("Between-unit homogeneity", _hom_plot(hm, rh)))
     a, b = st.columns(2, gap="large")
     with a:
-        st.markdown("##### Long-term stability")
-        sl = st.number_input("Shelf life (same unit as time)", 0.0, 1000.0, value=None, step=1.0,
-                             key="dp_shelf", placeholder="e.g. months of claimed shelf life")
+        st.markdown(t("##### Long-term stability"))
+        sl = st.number_input(t("Shelf life (same unit as time)"), 0.0, 1000.0, value=None, step=1.0,
+                             key="dp_shelf", placeholder=t("e.g. months of claimed shelf life"))
         stb = _table("stability", "long-term stability data", "time (e.g. months), value")
         rs = dpcr.stability(stb, "time", "value", sl) if sl is not None else None
         if rs:
@@ -302,15 +302,15 @@ def _rm_budget(u_v):
                         f"{'significant' if rs['significant'] else 'not significant'}); "
                         f"**u_lts = {rs['u_stab_rel']:.2f} %** for {sl:g} time units.")
             if rs["significant"]:
-                st.warning("Significant trend – shorten the shelf life or correct the value for degradation.",
+                st.warning(t("Significant trend – shorten the shelf life or correct the value for degradation."),
                            icon=":material/trending_down:")
             comps["Long-term stability"] = rs["u_stab_rel"]
             ctx["stability"] = rs
             figs.append(("Long-term stability", _stab_plot(stb, rs)))
     with b:
-        st.markdown("##### Short-term (transport) stability")
-        tt = st.number_input("Transport duration (same unit as time)", 0.0, 1000.0, value=None, step=0.5,
-                             key="dp_transport", placeholder="e.g. weeks in transit")
+        st.markdown(t("##### Short-term (transport) stability"))
+        tt = st.number_input(t("Transport duration (same unit as time)"), 0.0, 1000.0, value=None, step=0.5,
+                             key="dp_transport", placeholder=t("e.g. weeks in transit"))
         sts = _table("stability_short", "short-term stability data", "time (e.g. weeks at 37 °C), value")
         rss = dpcr.stability(sts, "time", "value", tt) if tt is not None else None
         if rss:
@@ -320,11 +320,11 @@ def _rm_budget(u_v):
             ctx["short_stability"] = rss
 
     st.divider()
-    st.markdown("##### Combined budget")
+    st.markdown(t("##### Combined budget"))
     if not comps:
-        st.info("Enter data in at least one block, or load the synthetic example from the sidebar.")
+        st.info(t("Enter data in at least one block, or load the synthetic example from the sidebar."))
         return None, None, ctx
-    kf = st.radio("Coverage factor", [2.0, 3.0], horizontal=True, format_func=lambda v: f"k = {v:g}")
+    kf = st.radio(t("Coverage factor"), [2.0, 3.0], horizontal=True, format_func=lambda v: f"k = {v:g}")
     ctx["k"] = kf
     bud = dpcr.rm_budget(comps, kf)
     x, y = st.columns([3, 2], gap="large")
@@ -367,11 +367,11 @@ def _hom_plot(df, rh):
 
 def _stab_plot(df, rs):
     d = df.dropna().astype(float)
-    t = np.linspace(d["time"].min(), max(d["time"].max(), rs["shelf_life"]), 50)
+    grid = np.linspace(d["time"].min(), max(d["time"].max(), rs["shelf_life"]), 50)
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=d["time"], y=d["value"], mode="markers", name="Results",
                              marker=dict(color=SERIES[0], size=9, line=dict(color=SURFACE, width=2))))
-    fig.add_trace(go.Scatter(x=t, y=rs["b0"] + rs["b1"] * t, mode="lines", name="Linear fit",
+    fig.add_trace(go.Scatter(x=grid, y=rs["b0"] + rs["b1"] * grid, mode="lines", name="Linear fit",
                              line=dict(color=SERIES[1], width=2)))
     fig.add_vline(x=rs["shelf_life"], line=dict(color=MUTED, dash="dot"), annotation_text="shelf life",
                   annotation_position="top left")

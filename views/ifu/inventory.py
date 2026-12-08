@@ -2,21 +2,21 @@ import pandas as pd
 import streamlit as st
 
 from xmet_wb.ifu.processing import STATUS_ORDER
-from views.ifu.common import csv_button, get_data, page_header
+from views.ifu.common import csv_button, get_data, page_header, t
 
 
 def render():
-    page_header("Inventory", "Kit inventory and review status",
-                "Search the inventory and open any kit to see everything extracted from its IFU.")
+    page_header("Inventory", t("Kit inventory and review status"),
+                t("Search the inventory and open any kit to see everything extracted from its IFU."))
     p = get_data()
     inv = p.inventory
 
     c1, c2, c3, c4 = st.columns([2, 1.3, 1.3, 1.3])
-    q = c1.text_input("Search", placeholder="Kit ID, manufacturer or product", label_visibility="collapsed")
-    status = c2.multiselect("Status", STATUS_ORDER, placeholder="Any status", label_visibility="collapsed")
-    plat = c3.multiselect("Platform", sorted(inv["platform"].dropna().unique()), placeholder="Any platform",
+    q = c1.text_input("Search", placeholder=t("Kit ID, manufacturer or product"), label_visibility="collapsed")
+    status = c2.multiselect("Status", STATUS_ORDER, placeholder=t("Any status"), label_visibility="collapsed")
+    plat = c3.multiselect("Platform", sorted(inv["platform"].dropna().unique()), placeholder=t("Any platform"),
                           label_visibility="collapsed")
-    with_data = c4.toggle("Only kits with IFU data")
+    with_data = c4.toggle(t("Only kits with IFU data"))
 
     d = inv.copy()
     if q:
@@ -49,7 +49,7 @@ def render():
 
     rows = ev.selection.rows if ev and ev.selection else []
     if not rows:
-        st.info("Select a row to open the kit card.", icon=":material/touch_app:")
+        st.info(t("Select a row to open the kit card."), icon=":material/touch_app:")
         return
     kit = view.iloc[rows[0]]["kit_id"]
     r = inv[inv["kit_id"] == kit].iloc[0]
@@ -81,7 +81,7 @@ def render():
 
     lod = p.lod[p.lod["kit_id"] == kit]
     if len(lod):
-        st.markdown("**Limit of detection**")
+        st.markdown(t("**Limit of detection**"))
         st.dataframe(lod[["target", "lod_value", "unit_eff", "lod_criterion", "material_details", "lod_cpml",
                           "conv_source"]], hide_index=True, width="stretch",
                      column_config={"target": "Target", "lod_value": st.column_config.NumberColumn("LoD", format="%.3g"),
@@ -100,4 +100,4 @@ def render():
                                     "cv_hi": st.column_config.NumberColumn("CI high", format="%.1f"),
                                     "design": "Design"})
     if not len(lod) and not len(pr):
-        st.caption("No analytical or precision data extracted for this kit yet.")
+        st.caption(t("No analytical or precision data extracted for this kit yet."))

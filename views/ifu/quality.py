@@ -1,25 +1,25 @@
 import streamlit as st
 
-from views.ifu.common import checks_for, csv_button, get_data, kpi, page_header
+from views.ifu.common import checks_for, csv_button, get_data, kpi, page_header, t
 
 
 def render():
-    page_header("Review support", "Data quality",
-                "Automated consistency checks with sheet and row references, to guide the second reviewer.")
+    page_header(t("Review support"), t("Data quality"),
+                t("Automated consistency checks with sheet and row references, to guide the second reviewer."))
     p = get_data()
     q = checks_for(p)
     c = st.columns(3)
-    kpi(c[0], int((q["Severity"] == "Error").sum()), "Errors", "must be fixed before use")
-    kpi(c[1], int((q["Severity"] == "Warning").sum()), "Warnings", "check against the IFU")
-    kpi(c[2], int((q["Severity"] == "Info").sum()), "Notes", "for information")
+    kpi(c[0], int((q["Severity"] == "Error").sum()), "Errors", t("must be fixed before use"))
+    kpi(c[1], int((q["Severity"] == "Warning").sum()), "Warnings", t("check against the IFU"))
+    kpi(c[2], int((q["Severity"] == "Info").sum()), "Notes", t("for information"))
     st.write("")
     if q.empty:
-        st.success("No issues found.", icon=":material/check_circle:")
+        st.success(t("No issues found."), icon=":material/check_circle:")
         return
     a, b = st.columns([1, 2])
     sev = a.multiselect("Severity", ["Error", "Warning", "Info"], default=["Error", "Warning"])
     checks = sorted(q["Check"].unique())
-    chk = b.multiselect("Check", checks, placeholder="All checks")
+    chk = b.multiselect("Check", checks, placeholder=t("All checks"))
     d = q[q["Severity"].isin(sev)]
     if chk:
         d = d[d["Check"].isin(chk)]

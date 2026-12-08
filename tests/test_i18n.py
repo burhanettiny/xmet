@@ -1,9 +1,11 @@
 import json
+import re
 from pathlib import Path
 
 import pytest
 
 from xmet_wb import i18n
+from xmet_wb.i18n import LANGUAGES, catalogue
 
 LOCALES = Path(__file__).resolve().parents[1] / "locales"
 
@@ -52,3 +54,62 @@ def test_catalogues_are_valid_json_and_sorted_utf8():
         data = json.loads(raw)
         assert all(isinstance(k, str) and isinstance(v, str) for k, v in data.items())
         assert all(v.strip() for v in data.values()), code
+
+
+# --- the wrapping itself ----------------------------------------------------
+
+import ast  # noqa: E402
+import pathlib  # noqa: E402
+
+VIEWS = sorted(pathlib.Path("views").rglob("*.py"))
+
+
+@pytest.mark.parametrize("path", VIEWS, ids=lambda p: str(p))
+def test_no_local_name_shadows_the_translation_helper(path):
+    """`t` is the translation helper everywhere in views/.
+
+    A local variable called `t` turns every later t("...") in the same function
+    into UnboundLocalError, and only at the moment that page is rendered, so it
+    escapes anything but a full page walk.
+    """
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    offenders = []
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for sub in ast.walk(node):
+                if isinstance(sub, ast.Name) and sub.id == "t" and isinstance(sub.ctx, ast.Store):
+                    offenders.append(f"{path}:{sub.lineno}")
+                if isinstance(sub, ast.arg) and sub.arg == "t":
+                    offenders.append(f"{path}:{sub.lineno} (parameter)")
+    assert not offenders, "local name 't' shadows the translation helper at " + ", ".join(offenders)
+
+
+def test_every_wrapped_string_is_listed_as_a_source_string():
+    """locales/_source_strings.json is what the translations are keyed on."""
+    listed = set(json.loads(pathlib.Path("locales/_source_strings.json").read_text(encoding="utf-8")))
+    wrapped = set()
+    for path in VIEWS:
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "t":
+                if node.args and isinstance(node.args[0], ast.Constant):
+                    v = node.args[0].value
+                    if isinstance(v, str) and not v.startswith(("nav.", "group.", "home.", "common.",
+                                                                "module.", "page.")):
+                        wrapped.add(v)
+    missing = wrapped - listed
+    assert not missing, f"{len(missing)} wrapped strings are not in _source_strings.json, e.g. {sorted(missing)[:3]}"
+
+
+@pytest.mark.parametrize("code", [c for c in LANGUAGES if c != "en"])
+def test_a_translation_keeps_the_markdown_and_placeholders_of_its_source(code):
+    """A translation that drops ** or a {placeholder} renders as broken text."""
+    cat = catalogue(code)
+    broken = []
+    for src, out in cat.items():
+        if not isinstance(out, str) or " " not in src:
+            continue
+        if src.count("**") != out.count("**"):
+            broken.append(f"{code}: bold markers differ in {src[:45]!r}")
+        if set(re.findall(r"\{(\w+)\}", src)) != set(re.findall(r"\{(\w+)\}", out)):
+            broken.append(f"{code}: placeholders differ in {src[:45]!r}")
+    assert not broken, broken[:5]

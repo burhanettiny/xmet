@@ -30,34 +30,34 @@ def _run(oligo_records, seq_items, max_mm, win, indels=False):
 
 
 def render():
-    page_header("Module 6 · A1.5.2 · Rapid response", t("page.variant.title"),
+    page_header(t("Module 6 · A1.5.2 · Rapid response"), t("page.variant.title"),
                 "When a new variant sequence appears, which assays would still detect it? Upload your own "
                 "oligonucleotides and the sequences you want to test; the module places each oligo on both "
                 "strands, maps the mismatches and reports where they fall relative to the 3' end.")
-    st.caption("No primer, probe or pathogen sequence is built into this tool. Everything analysed here comes "
-               "from the files you upload, and nothing is stored after the session.")
+    st.caption(t("No primer, probe or pathogen sequence is built into this tool. Everything analysed here comes "
+               "from the files you upload, and nothing is stored after the session."))
 
     with st.sidebar:
-        st.markdown("**Variant readiness**")
-        st.download_button("Blank oligo table (.xlsx)", inc.oligo_template(),
+        st.markdown(t("**Variant readiness**"))
+        st.download_button(t("Blank oligo table (.xlsx)"), inc.oligo_template(),
                            file_name="XMET_oligo_table_template.xlsx", icon=":material/download:",
                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                            width="stretch")
-        ol_up = st.file_uploader("Oligo table (.xlsx / .csv)", type=["xlsx", "csv"], key="vr_ol")
-        fa_up = st.file_uploader("Target sequences (FASTA)", type=["fasta", "fa", "fna", "txt", "seq"],
+        ol_up = st.file_uploader(t("Oligo table (.xlsx / .csv)"), type=["xlsx", "csv"], key="vr_ol")
+        fa_up = st.file_uploader(t("Target sequences (FASTA)"), type=["fasta", "fa", "fna", "txt", "seq"],
                                  accept_multiple_files=True, key="vr_fa")
-        st.markdown("**Matching settings**")
-        max_mm = st.slider("Report as 'not found' above this many mismatches", 2, 12, 6,
-                           help="An ungapped scan cannot resolve insertions or deletions inside a binding "
-                                "site; such targets exceed the limit and are reported as not found.")
-        indels = st.toggle("Resolve insertions and deletions", value=False,
+        st.markdown(t("**Matching settings**"))
+        max_mm = st.slider(t("Report as 'not found' above this many mismatches"), 2, 12, 6,
+                           help=t("An ungapped scan cannot resolve insertions or deletions inside a binding "
+                                "site; such targets exceed the limit and are reported as not found."))
+        indels = st.toggle(t("Resolve insertions and deletions"), value=False,
                            help="Re-examines only the placements the ungapped scan could not make, with a "
                                 "semi-global alignment that allows gaps. An indel inside the binding site is "
                                 "then reported as such instead of as a failure. Slower, because the "
                                 "alignment is run for every unresolved oligo and sequence.")
-        win = st.slider("Length of the 3'-end window (nt)", 2, 10, 5,
-                        help="A mismatch inside this window, but not at the terminal base, is reported "
-                             "separately because it impairs extension without abolishing it.")
+        win = st.slider(t("Length of the 3'-end window (nt)"), 2, 10, 5,
+                        help=t("A mismatch inside this window, but not at the terminal base, is reported "
+                             "separately because it impairs extension without abolishing it."))
 
     if ol_up is None or not fa_up:
         _empty_state()
@@ -84,7 +84,7 @@ def render():
 
     results, roll = _run(oligos.to_dict("records"), tuple(seqs.items()), max_mm, win, indels)
 
-    t1, t2, t3, t4 = st.tabs(["Inclusivity", "Oligo detail", "All results", "Consequence & export"])
+    t1, t2, t3, t4 = st.tabs(["Inclusivity", t("Oligo detail"), t("All results"), t("Consequence & export")])
     with t1:
         _overview(oligos, seqs, roll)
     with t2:
@@ -146,7 +146,7 @@ extends from: a terminal mismatch is the most damaging, a mismatch inside the la
 serious, and one near the 5' end is often tolerated. For probes the position carries no such
 hierarchy, so any mismatch is reported together.
         """)
-        st.info("Upload both files in the sidebar to begin.", icon=":material/upload_file:")
+        st.info(t("Upload both files in the sidebar to begin."), icon=":material/upload_file:")
 
 
 def _overview(oligos, seqs, roll):
@@ -154,15 +154,15 @@ def _overview(oligos, seqs, roll):
     cats = set(roll["Worst category"])
     k = st.columns(4)
     kpi(k[0], oligos["assay"].nunique(), "Assays", f"{len(oligos)} oligonucleotides")
-    kpi(k[1], len(seqs), "Target sequences",
+    kpi(k[1], len(seqs), t("Target sequences"),
         f"median length {int(np.median([len(s) for s in seqs.values()]))} nt")
     perfect = int((roll["Worst category"] == "Perfect match").sum())
-    kpi(k[2], f"{100 * perfect / len(roll):.0f} %", "Assay/sequence pairs with no mismatch",
+    kpi(k[2], f"{100 * perfect / len(roll):.0f} %", t("Assay/sequence pairs with no mismatch"),
         f"{perfect} of {len(roll)}")
     risky = int(roll["Worst category"].isin(["3'-terminal mismatch", "Not found"]).sum())
-    kpi(k[3], risky, "Pairs needing attention", "3'-terminal mismatch or not found")
+    kpi(k[3], risky, t("Pairs needing attention"), t("3'-terminal mismatch or not found"))
     st.write("")
-    st.markdown("**Outcome per assay**")
+    st.markdown(t("**Outcome per assay**"))
     show(_stacked(inc.category_matrix(roll)), key="vr_stack")
     st.dataframe(incl, hide_index=True, width="stretch",
                  column_config={"Within the chosen rule (%)": st.column_config.NumberColumn(format="%.0f")})
@@ -171,13 +171,13 @@ def _overview(oligos, seqs, roll):
     worst = roll[roll["Worst category"].isin(["3'-terminal mismatch", "Not found", "Mismatch in the last 5 nt",
                                               "Mismatch present"])]
     if len(worst):
-        st.markdown("**Sequences to look at first**")
+        st.markdown(t("**Sequences to look at first**"))
         st.dataframe(worst.sort_values("Worst category"), hide_index=True, width="stretch",
                      column_config={"Amplicon length (nt)": st.column_config.NumberColumn(format="%.0f"),
                                     "Detail": st.column_config.TextColumn("Mismatches per oligo",
                                                                           width="medium")})
     else:
-        st.success("Every assay matches every sequence without mismatches.", icon=":material/check_circle:")
+        st.success(t("Every assay matches every sequence without mismatches."), icon=":material/check_circle:")
 
 
 def _stacked(mat: pd.DataFrame):
@@ -203,16 +203,16 @@ def _oligo_detail(results, oligos, win):
     d = results[results["Oligo"] == sel]
     prof = inc.position_profile(results, sel)
     c = st.columns(4)
-    kpi(c[0], int((d["Mismatches"] == 0).sum()), "Sequences with no mismatch", f"of {len(d)}")
-    kpi(c[1], f"{d['Mismatches'].max():.0f}", "Most mismatches in one sequence")
+    kpi(c[0], int((d["Mismatches"] == 0).sum()), t("Sequences with no mismatch"), f"of {len(d)}")
+    kpi(c[1], f"{d['Mismatches'].max():.0f}", t("Most mismatches in one sequence"))
     worst_near = int((d["Distance of worst mismatch from 3' end"] < win).sum())
     kpi(c[2], worst_near, f"Sequences with a mismatch in the last {win} nt")
-    kpi(c[3], int((d["Category"] == "Not found").sum()), "Not found", f"above {int(d['Length'].iloc[0])} nt scan")
+    kpi(c[3], int((d["Category"] == "Not found").sum()), t("Not found"), f"above {int(d['Length'].iloc[0])} nt scan")
     st.write("")
     st.markdown(f"**Where the mismatches fall along {sel}** (5'→3', {int(row['sequence'].__len__())} nt)")
     show(_profile_fig(prof, row["sequence"], win, row["role"]), key="vr_prof")
-    st.caption("Bars show how many of the uploaded sequences differ at each position. For a primer the bases "
-               "closest to the 3' end, shaded on the right, matter most.")
+    st.caption(t("Bars show how many of the uploaded sequences differ at each position. For a primer the bases "
+               "closest to the 3' end, shaded on the right, matter most."))
     st.dataframe(d[["Sequence", "Strand", "Start (plus strand)", "Mismatches", "Ambiguous positions",
                     "Mismatch positions (5'->3')", "Distance of worst mismatch from 3' end", "Category"]],
                  hide_index=True, width="stretch",
@@ -256,7 +256,7 @@ def _all_results(results, roll):
                                 "Distance of worst mismatch from 3' end":
                                     st.column_config.NumberColumn("Distance from 3' end", format="%.0f")})
     csv_button(d, "inclusivity_results.csv")
-    st.markdown("**Per assay and sequence**")
+    st.markdown(t("**Per assay and sequence**"))
     st.dataframe(roll, hide_index=True, width="stretch",
                  column_config={"Amplicon length (nt)": st.column_config.NumberColumn(format="%.0f")})
 
@@ -266,23 +266,23 @@ def _consequence(results, roll, oligos, seqs):
                 "experiments show that a given mismatch costs a certain number of cycles, the measured "
                 "quantity is low, and the detection limit high, by the same factor.")
     c = st.columns(3)
-    dct = c[0].number_input("Delay caused by the mismatch, ΔCt (cycles)", 0.0, 15.0, value=None, step=0.5,
-                            placeholder="from your own experiments",
-                            help="From your own experiments on this assay. Nothing here predicts ΔCt, so no "
-                                 "value is pre-filled.")
-    eff = c[1].number_input("Amplification efficiency E", 0.5, 1.1, 1.0, 0.01)
+    dct = c[0].number_input(t("Delay caused by the mismatch, ΔCt (cycles)"), 0.0, 15.0, value=None, step=0.5,
+                            placeholder=t("from your own experiments"),
+                            help=t("From your own experiments on this assay. Nothing here predicts ΔCt, so no "
+                                 "value is pre-filled."))
+    eff = c[1].number_input(t("Amplification efficiency E"), 0.5, 1.1, 1.0, 0.01)
     if dct is None:
-        st.info("Enter the delay you measured for this mismatch. The effect on the measured quantity follows "
-                "from it, but the delay itself has to be measured.", icon=":material/edit:")
+        st.info(t("Enter the delay you measured for this mismatch. The effect on the measured quantity follows "
+                "from it, but the delay itself has to be measured."), icon=":material/edit:")
         return
     out = inc.apparent_loss(dct, eff)
-    c[2].metric("Factor (1 + E)^ΔCt", f"{out['factor']:.1f} ×")
+    c[2].metric(t("Factor (1 + E)^ΔCt"), f"{out['factor']:.1f} ×")
     st.markdown(f"With E = {eff:.0%}, a delay of **{dct:g} cycles** means the quantity of such a variant is "
                 f"measured **{out['factor']:.1f} times too low** (an underestimate of "
                 f"{out['underestimate_percent']:.0f} %), and the detection limit for it is "
                 f"**{out['factor']:.1f} times higher** than the value stated for a matched target.")
-    st.caption("The same relation is used in the LoD uncertainty and dPCR modules, so a mismatch found here "
-               "can be carried straight into a target-uncertainty argument.")
+    st.caption(t("The same relation is used in the LoD uncertainty and dPCR modules, so a mismatch found here "
+               "can be carried straight into a target-uncertainty argument."))
     st.divider()
     excel_button({"Inclusivity_per_assay": inc.inclusivity(roll),
                   "Assay_by_sequence": roll,
@@ -291,7 +291,7 @@ def _consequence(results, roll, oligos, seqs):
                   "Sequences": pd.DataFrame({"Sequence": list(seqs), "Length (nt)": [len(s) for s in seqs.values()]}),
                   "Settings": pd.DataFrame({"Setting": ["ΔCt assumed", "Efficiency", "Factor"],
                                             "Value": [dct, eff, out["factor"]]})},
-                 "XMET_A1.5.2_inclusivity.xlsx", "Download the full analysis (.xlsx)")
+                 "XMET_A1.5.2_inclusivity.xlsx", t("Download the full analysis (.xlsx)"))
 
 
 __all__ = ["render", "INK2"]

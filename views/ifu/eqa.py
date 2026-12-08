@@ -4,7 +4,7 @@ import streamlit as st
 
 from xmet_wb.ifu import charts as ch
 from xmet_wb.core import metrology as m
-from views.ifu.common import get_data, page_header, show
+from views.ifu.common import get_data, page_header, show, t
 
 EMPTY = pd.DataFrame({"Group": pd.Series(dtype=str), "Pathogen": pd.Series(dtype=str),
                       "n labs": pd.Series(dtype=float), "Median Ct": pd.Series(dtype=float),
@@ -12,15 +12,15 @@ EMPTY = pd.DataFrame({"Group": pd.Series(dtype=str), "Pathogen": pd.Series(dtype
 
 
 def render():
-    page_header("Real-world performance", "EQA versus IFU precision",
+    page_header(t("Real-world performance"), t("EQA versus IFU precision"),
                 "External quality assessment shows the dispersion between laboratories in routine use. Comparing it "
                 "with the reproducibility claimed in the IFUs estimates how much of the observed variability is due "
                 "to the kit itself and how much to everything else (extraction, operators, instruments, matrix).")
     p = get_data()
     eqa = p.eqa
     if eqa.empty or eqa["robust_sd_ct"].notna().sum() == 0:
-        st.info("6_EQA is still empty in this workbook. You can type EQA group statistics below to explore the "
-                "comparison; values typed here are not saved to the workbook.", icon=":material/edit_note:")
+        st.info(t("6_EQA is still empty in this workbook. You can type EQA group statistics below to explore the "
+                "comparison; values typed here are not saved to the workbook."), icon=":material/edit_note:")
         src = EMPTY
     else:
         src = pd.DataFrame({"Group": eqa["group"].fillna(eqa["kit_id"]).fillna(eqa["eqa_id"]),
@@ -37,7 +37,7 @@ def render():
     repro = prec[prec["component_short"] == "Reproducibility"]["cv_used"]
     basis = "reproducibility" if len(repro) else "all components"
     ref = repro if len(repro) else prec["cv_used"]
-    stat = st.radio("Kit precision taken as", ["Median", "Mean", "Best (minimum)"], horizontal=True)
+    stat = st.radio(t("Kit precision taken as"), ["Median", "Mean", t("Best (minimum)")], horizontal=True)
     cv_kit = {"Median": ref.median(), "Mean": ref.mean(), "Best (minimum)": ref.min()}[stat] if len(ref) else np.nan
     d["CV_kit"] = cv_kit
     d["Kit share of variance (%)"] = [m.kit_variance_share(cv_kit, c) for c in d["CV_eqa"]]

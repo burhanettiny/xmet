@@ -12,13 +12,13 @@ DOC = Path(__file__).resolve().parents[1] / "docs" / "INSTRUCTIONS_FOR_USE.md"
 
 def render():
     page_header("Documentation", t("page.instructions.title"),
-                "What the Workbench is for, what you must supply, how to read the results, and — the part "
-                "worth reading first — what it does not do.")
+                t("What the Workbench is for, what you must supply, how to read the results, and — the part "
+                "worth reading first — what it does not do."))
     if not DOC.exists():
-        st.error("The instructions file was not found in the installation.", icon=":material/error:")
+        st.error(t("The instructions file was not found in the installation."), icon=":material/error:")
         return
     text = DOC.read_text(encoding="utf-8")
-    st.download_button("Download (.md)", text.encode("utf-8"),
+    st.download_button(t("Download (.md)"), text.encode("utf-8"),
                        file_name=f"XMET_Metrology_Workbench_IFU_v{__version__}.md",
                        mime="text/markdown", icon=":material/download:")
     # drop only the H1 (the page header already shows it) and the rule under the

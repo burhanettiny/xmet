@@ -20,14 +20,14 @@ def _analyse(df_json: str, link, q, u_sys, u_rand, n_mc):
 
 
 def render():
-    page_header("Module 4 · A3.5.9 · Qualitative tests and altNAATs", t("page.lodu.title"),
+    page_header(t("Module 4 · A3.5.9 · Qualitative tests and altNAATs"), t("page.lodu.title"),
                 "Detection probability is modelled against log concentration. Besides the usual statistical "
                 "interval, the uncertainty of the concentrations themselves – typically assigned by dPCR – is "
                 "propagated into the LoD, separating a systematic part common to all levels from random "
                 "per-level dilution errors.")
     st.session_state.setdefault("lu_base", SCHEMA.copy())
     with st.sidebar:
-        st.markdown("**LoD uncertainty**")
+        st.markdown(t("**LoD uncertainty**"))
         if st.button(t("common.demo"), icon=":material/science:", width="stretch", key="lu_demo"):
             st.session_state["lu_base"] = lodu.demo_data()
             st.session_state["lu_is_demo"] = True
@@ -38,9 +38,9 @@ def render():
         synthetic_banner("Computer-generated hit-rate data are loaded")
     left, right = st.columns([1, 2], gap="large")
     with left:
-        st.markdown("##### Hit-rate data")
-        unit = st.text_input("Concentration unit", "copies/reaction")
-        up = st.file_uploader("Upload CSV/XLSX (columns conc, n, k)", type=["csv", "xlsx"], key="lu_up")
+        st.markdown(t("##### Hit-rate data"))
+        unit = st.text_input(t("Concentration unit"), "copies/reaction")
+        up = st.file_uploader(t("Upload CSV/XLSX (columns conc, n, k)"), type=["csv", "xlsx"], key="lu_up")
         if up is not None and st.session_state.get("lu_upname") != up.name:
             df = pd.read_csv(up) if up.name.endswith(".csv") else pd.read_excel(up)
             df.columns = [str(c).strip().lower() for c in df.columns]
@@ -50,27 +50,27 @@ def render():
                 st.session_state["lu_upname"] = up.name
                 st.session_state.pop("lu_ed", None)
             else:
-                st.error("Columns conc, n and k are required.")
-        st.caption("conc = assigned concentration, n = replicates tested, k = replicates detected.")
+                st.error(t("Columns conc, n and k are required."))
+        st.caption(t("conc = assigned concentration, n = replicates tested, k = replicates detected."))
         data = st.data_editor(st.session_state["lu_base"], num_rows="dynamic", hide_index=True, width="stretch",
                               key="lu_ed",
                               column_config={"conc": st.column_config.NumberColumn("conc", min_value=0.0),
                                              "n": st.column_config.NumberColumn("n", min_value=1, step=1),
                                              "k": st.column_config.NumberColumn("k", min_value=0, step=1)})
-        st.markdown("##### Model")
-        link = st.radio("Link function", lodu.LINKS, horizontal=True)
+        st.markdown(t("##### Model"))
+        link = st.radio(t("Link function"), lodu.LINKS, horizontal=True)
         q = st.select_slider("Detection probability for the LoD", [0.5, 0.9, 0.95, 0.99], value=0.95,
                              format_func=lambda v: f"{v:.0%}")
-        st.markdown("##### Uncertainty of the input concentrations")
-        u_sys = st.number_input("Systematic, common to all levels (u_rel %)", 0.0, 100.0, value=None, step=0.5,
-                                placeholder="leave empty if not accounted for",
-                                help="E.g. the relative standard uncertainty of the stock value assigned by dPCR.")
-        u_rand = st.number_input("Random, per level (u_rel %)", 0.0, 100.0, value=None, step=0.5,
-                                 placeholder="leave empty if not accounted for",
-                                 help="E.g. serial-dilution uncertainty, independent between levels.")
+        st.markdown(t("##### Uncertainty of the input concentrations"))
+        u_sys = st.number_input(t("Systematic, common to all levels (u_rel %)"), 0.0, 100.0, value=None, step=0.5,
+                                placeholder=t("leave empty if not accounted for"),
+                                help=t("E.g. the relative standard uncertainty of the stock value assigned by dPCR."))
+        u_rand = st.number_input(t("Random, per level (u_rel %)"), 0.0, 100.0, value=None, step=0.5,
+                                 placeholder=t("leave empty if not accounted for"),
+                                 help=t("E.g. serial-dilution uncertainty, independent between levels."))
         if u_sys is None and u_rand is None:
-            st.caption("Both left empty: only the statistical uncertainty of the fit is reported, and the "
-                       "concentrations are taken as exact.")
+            st.caption(t("Both left empty: only the statistical uncertainty of the fit is reported, and the "
+                       "concentrations are taken as exact."))
         u_sys = u_sys or 0.0
         u_rand = u_rand or 0.0
         n_mc = st.select_slider("Monte Carlo trials", [500, 1000, 2000, 5000], value=1000)
@@ -78,7 +78,7 @@ def render():
     with right:
         d = data.dropna()
         if len(d) < 3:
-            st.info("Enter at least three concentration levels, or load the synthetic example from the sidebar.",
+            st.info(t("Enter at least three concentration levels, or load the synthetic example from the sidebar."),
                     icon=":material/edit_note:")
             return
         res = _analyse(d.to_json(), link, q, u_sys, u_rand, n_mc)
@@ -90,13 +90,13 @@ def render():
         row = comb.iloc[0] if len(comb) else summ.iloc[0]
         k = st.columns(3)
         kpi(k[0], f"{res['lod']:.3g}", f"LoD{int(q * 100)} ({unit})", f"{link} model")
-        kpi(k[1], f"{row['95 % interval low']:.3g}–{row['95 % interval high']:.3g}", "95 % interval",
+        kpi(k[1], f"{row['95 % interval low']:.3g}–{row['95 % interval high']:.3g}", t("95 % interval"),
             row["Evaluation"].lower())
-        kpi(k[2], f"{row['u_rel LoD (%)']:.1f} %", "Relative standard uncertainty",
+        kpi(k[2], f"{row['u_rel LoD (%)']:.1f} %", t("Relative standard uncertainty"),
             f"goodness of fit p = {res['gof_p']:.2f}" if np.isfinite(res["gof_p"]) else None)
         st.write("")
         show(_curve_fig(res, unit), key="lu_curve")
-        st.markdown("**Uncertainty of the LoD**")
+        st.markdown(t("**Uncertainty of the LoD**"))
         st.dataframe(summ, hide_index=True, width="stretch",
                      column_config={"u_rel LoD (%)": st.column_config.NumberColumn(format="%.1f"),
                                     "95 % interval low": st.column_config.NumberColumn(format="%.3g"),
@@ -121,7 +121,7 @@ def render():
                                              "Value": [link, res["fit"]["a"], res["fit"]["b"], res["lod"], q, u_sys,
                                                        u_rand, res["fit"]["deviance"], res["fit"]["df"],
                                                        res["gof_p"]]})},
-                     "XMET_LoD_uncertainty.xlsx", "Download analysis (.xlsx)")
+                     "XMET_LoD_uncertainty.xlsx", t("Download analysis (.xlsx)"))
 
 
 def _curve_fig(res, unit):

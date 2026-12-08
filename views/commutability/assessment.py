@@ -39,7 +39,7 @@ def _table(key: str, schema: pd.DataFrame, label: str, help_text: str):
 
 
 def render():
-    page_header("Module 7 · WP3", t("page.commutability.title"),
+    page_header(t("Module 7 · WP3"), t("page.commutability.title"),
                 "A material is commutable between two measurement procedures when it behaves, in the "
                 "comparison of those procedures, like the clinical samples it stands in for. The IFCC "
                 "difference-in-bias approach: fit the clinical samples, then ask whether the material's "
@@ -58,63 +58,63 @@ def render():
             for k in [k for k in st.session_state if str(k).startswith("cm_")]:
                 st.session_state.pop(k, None)
             st.rerun()
-        st.markdown("**Procedure names**")
-        name_x = st.text_input("Procedure 1 (x)", "Procedure 1", key="cm_nx")
-        name_y = st.text_input("Procedure 2 (y)", "Procedure 2", key="cm_ny")
+        st.markdown(t("**Procedure names**"))
+        name_x = st.text_input(t("Procedure 1 (x)"), t("Procedure 1"), key="cm_nx")
+        name_y = st.text_input(t("Procedure 2 (y)"), t("Procedure 2"), key="cm_ny")
 
     if st.session_state.get("cm_is_demo"):
         synthetic_banner("Computer-generated clinical samples and materials are loaded")
 
     a, b = st.columns(2, gap="large")
     with a:
-        st.markdown("##### Clinical samples")
+        st.markdown(t("##### Clinical samples"))
         clin = _table("cm_clin", CLIN, "Clinical-sample results",
                       "One row per clinical sample: x and y are the results of the two procedures. The IFCC "
                       "recommendation asks for at least 30 samples spanning the measuring interval.")
     with b:
-        st.markdown("##### Materials under test")
+        st.markdown(t("##### Materials under test"))
         mats = _table("cm_mats", MATS, "Material results",
                       "One row per material: mean result on each procedure, and optionally the standard "
                       "uncertainty of each mean (u_x, u_y) from the replicates.")
 
-    st.markdown("##### Model and criterion")
+    st.markdown(t("##### Model and criterion"))
     c = st.columns(4)
     method = c[0].selectbox("Regression", cm.METHODS, key="cm_method",
-                            help="Deming allows for error in both procedures. Passing-Bablok is "
+                            help=t("Deming allows for error in both procedures. Passing-Bablok is "
                                  "non-parametric and resists outliers. Ordinary least squares assumes the "
-                                 "x procedure is error-free.")
+                                 "x procedure is error-free."))
     lam = 1.0
     if method == "Deming":
-        lam = c[1].number_input("λ = var(error y) / var(error x)", 0.01, 100.0, value=1.0, step=0.1,
+        lam = c[1].number_input(t("λ = var(error y) / var(error x)"), 0.01, 100.0, value=1.0, step=0.1,
                                 key="cm_lam",
-                                help="1 means the two procedures are equally imprecise. Set it from your own "
+                                help=t("1 means the two procedures are equally imprecise. Set it from your own "
                                      "repeatability data; a large value means the x procedure is comparatively "
-                                     "error-free.")
-    scale = c[2].radio("Differences expressed as", ["Relative (%)", "Absolute"], key="cm_scale",
-                       help="Relative differences are usually the more meaningful over a wide measuring "
-                            "interval.")
-    basis = c[3].radio("Criterion", ["Clinical-sample prediction interval", "Performance specification"],
+                                     "error-free."))
+    scale = c[2].radio(t("Differences expressed as"), [t("Relative (%)"), "Absolute"], key="cm_scale",
+                       help=t("Relative differences are usually the more meaningful over a wide measuring "
+                            "interval."))
+    basis = c[3].radio("Criterion", [t("Clinical-sample prediction interval"), t("Performance specification")],
                        key="cm_basis",
-                       help="The prediction interval asks only whether the material behaves like a clinical "
+                       help=t("The prediction interval asks only whether the material behaves like a clinical "
                             "sample. A specification asks whether any non-commutability is small enough to "
-                            "matter for the intended use.")
+                            "matter for the intended use."))
     relative = scale.startswith("Relative")
     criterion = None
     if basis == "Performance specification":
         criterion = st.number_input(
             "Maximum acceptable difference, ±" + (" %" if relative else " (measurement unit)"),
             min_value=0.0, value=None, step=0.5, key="cm_crit",
-            placeholder="from your own performance specification")
+            placeholder=t("from your own performance specification"))
         if criterion is None:
-            st.info("Enter the largest difference you are willing to accept. It is a decision about the "
-                    "intended use of the material, so it is not pre-filled.", icon=":material/edit:")
+            st.info(t("Enter the largest difference you are willing to accept. It is a decision about the "
+                    "intended use of the material, so it is not pre-filled."), icon=":material/edit:")
             return
 
     cl = clin.dropna(subset=["x", "y"])
     mt = mats.dropna(subset=["x", "y"])
     if len(cl) < 5 or mt.empty:
-        st.info("Enter at least five paired clinical samples and one material, or load the synthetic example "
-                "from the sidebar.", icon=":material/edit_note:")
+        st.info(t("Enter at least five paired clinical samples and one material, or load the synthetic example "
+                "from the sidebar."), icon=":material/edit_note:")
         return
     try:
         res = cm.assess(cl, mt, method, lam, 0.95, relative, criterion)
@@ -125,15 +125,15 @@ def render():
     fit = res["fit"]
     tab = res["materials"]
     k = st.columns(4)
-    kpi(k[0], len(cl), "Clinical samples",
+    kpi(k[0], len(cl), t("Clinical samples"),
         "fewer than the 30 the IFCC asks for" if len(cl) < 30 else "meets the IFCC minimum")
     kpi(k[1], f"{fit.slope:.3f}", f"Slope ({fit.method})",
         f"95 % CI {fit.slope_ci[0]:.3f}–{fit.slope_ci[1]:.3f}" if np.isfinite(fit.slope_ci[0]) else None)
     unit = " %" if relative else ""
-    kpi(k[2], f"{res['s_difference']:.3g}", "SD of clinical-sample differences",
-        "in the unit of procedure 2")
+    kpi(k[2], f"{res['s_difference']:.3g}", t("SD of clinical-sample differences"),
+        t("in the unit of procedure 2"))
     counts = tab["Outcome"].value_counts()
-    kpi(k[3], f"{int(counts.get('Commutable', 0))} / {len(tab)}", "Materials found commutable",
+    kpi(k[3], f"{int(counts.get('Commutable', 0))} / {len(tab)}", t("Materials found commutable"),
         " · ".join(f"{int(v)} {k_.lower()}" for k_, v in counts.items() if k_ != "Commutable") or None)
     st.write("")
 
@@ -142,7 +142,7 @@ def render():
         st.markdown(f"**{name_y} against {name_x}**")
         show(_scatter(res, name_x, name_y), key="cm_scatter")
     with right:
-        st.markdown("**Difference from the clinical-sample regression**")
+        st.markdown(t("**Difference from the clinical-sample regression**"))
         show(_difference_plot(res, name_x, relative, criterion), key="cm_diff")
         st.caption("Shaded band: where a further clinical sample would be expected to fall (95 % prediction "
                    "interval). Each material is shown with the 95 % interval of its own difference; the "
@@ -157,8 +157,8 @@ def render():
         st.warning(f"{inc} material(s) inconclusive. That is a statement about the study, not about the "
                    "material: more clinical samples, or more replicates on the material, narrow the interval.",
                    icon=":material/help:")
-    st.caption("A material judged commutable for this pair of procedures is not commutable in general; the "
-               "assessment holds only for the two procedures, the measurand and the concentrations studied.")
+    st.caption(t("A material judged commutable for this pair of procedures is not commutable in general; the "
+               "assessment holds only for the two procedures, the measurand and the concentrations studied."))
     excel_button({"Outcome": tab,
                   "Clinical_samples": res["clinical"],
                   "Materials": mt,
@@ -167,7 +167,7 @@ def render():
                                                   "Procedure 1", "Procedure 2"],
                                          "Value": [fit.method, fit.slope, fit.intercept, fit.lam,
                                                    res["s_difference"], scale, basis, name_x, name_y]})},
-                 "XMET_commutability.xlsx", "Download the assessment (.xlsx)")
+                 "XMET_commutability.xlsx", t("Download the assessment (.xlsx)"))
 
 
 def _scatter(res, name_x, name_y):

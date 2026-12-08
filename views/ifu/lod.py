@@ -2,21 +2,21 @@ import streamlit as st
 
 from xmet_wb.ifu import charts as ch
 from xmet_wb.ifu.processing import strain_spread
-from views.ifu.common import csv_button, get_data, page_header, show, target_filter
+from views.ifu.common import csv_button, get_data, page_header, show, t, target_filter
 
 
 def render():
-    page_header("Analytical sensitivity", "Limit of detection",
-                "LoD values as stated in the IFUs. Units are kept apart: infectivity units (TCID50, PFU, CEID50, "
-                "FFU) cannot be converted to copies without a common, traceable reference material.")
+    page_header(t("Analytical sensitivity"), t("Limit of detection"),
+                t("LoD values as stated in the IFUs. Units are kept apart: infectivity units (TCID50, PFU, CEID50, "
+                "FFU) cannot be converted to copies without a common, traceable reference material."))
     p = get_data()
     lod = p.lod
     if lod.empty:
-        st.info("No LoD entries in 2_Analytical yet.")
+        st.info(t("No LoD entries in 2_Analytical yet."))
         return
     lod = target_filter(lod, "lod_targets")
 
-    tabs = st.tabs(["LoD per kit", "Strain dependence", "Unit harmonisation", "Table"])
+    tabs = st.tabs([t("LoD per kit"), t("Strain dependence"), t("Unit harmonisation"), "Table"])
 
     with tabs[0]:
         units = list(lod["unit_eff"].value_counts().index)
@@ -29,7 +29,7 @@ def render():
                            f"({(d.max() / d.min()):.0f}-fold). Hover a point for strain and LoD criterion.")
         cp = lod[lod["lod_cpml"].notna()]
         if len(cp):
-            st.markdown("**Copy-based LoDs harmonised to copies/mL**")
+            st.markdown(t("**Copy-based LoDs harmonised to copies/mL**"))
             show(ch.lod_strip(lod, "copies/mL", use_cpml=True), key="lodcp")
 
     with tabs[1]:
@@ -46,15 +46,15 @@ def render():
             csv_button(sp, "lod_strain_spread.csv")
 
     with tabs[2]:
-        st.markdown("How each LoD unit was resolved and whether a copies/mL value could be derived.")
-        t = lod.groupby(["unit_eff", "unit_how"]).agg(entries=("kit_id", "size"), kits=("kit_id", "nunique"),
+        st.markdown(t("How each LoD unit was resolved and whether a copies/mL value could be derived."))
+        unit_tbl = lod.groupby(["unit_eff", "unit_how"]).agg(entries=("kit_id", "size"), kits=("kit_id", "nunique"),
                                                       to_copies=("lod_cpml", "count")).reset_index()
-        st.dataframe(t, hide_index=True, width="stretch",
+        st.dataframe(unit_tbl, hide_index=True, width="stretch",
                      column_config={"unit_eff": "Unit", "unit_how": "Resolution", "entries": "Entries",
                                     "kits": "Kits", "to_copies": "Converted to copies/mL"})
         conv = lod[lod["unit_eff"].astype(str).str.startswith("copies")]
         if len(conv):
-            st.markdown("**Copy-based entries**")
+            st.markdown(t("**Copy-based entries**"))
             st.dataframe(conv[["kit_label", "target", "lod_value", "unit_eff", "sample_ul", "elution_ul",
                                "template_ul", "conv_factor_used", "lod_cpml", "conv_source"]],
                          hide_index=True, width="stretch",
@@ -64,9 +64,9 @@ def render():
                                         "conv_factor_used": st.column_config.NumberColumn("Factor", format="%.4g"),
                                         "lod_cpml": st.column_config.NumberColumn("copies/mL", format="%.3g"),
                                         "conv_source": "How"})
-        st.caption("Conversion: copies/mL = copies/reaction × (elution volume / template volume) ÷ "
+        st.caption(t("Conversion: copies/mL = copies/reaction × (elution volume / template volume) ÷ "
                    "(sample volume in mL), assuming complete extraction recovery. A factor typed into the "
-                   "workbook takes precedence.")
+                   "workbook takes precedence."))
 
     with tabs[3]:
         cols = ["kit_id", "kit_label", "target", "target_group", "subtype", "lod_value", "unit_eff", "lod_criterion",
