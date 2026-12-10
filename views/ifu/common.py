@@ -118,9 +118,10 @@ def no_data():
     st.stop()
 
 
-def target_filter(df: pd.DataFrame, key: str, label: str = "Target groups") -> pd.DataFrame:
+def target_filter(df: pd.DataFrame, key: str, label: str | None = None) -> pd.DataFrame:
     groups = sorted(df["target_group"].dropna().unique()) if "target_group" in df else []
     if len(groups) <= 1:
         return df
-    sel = st.multiselect(label, groups, default=groups, key=key)
+    # the group names come from the workbook, so only the label is translated
+    sel = st.multiselect(label or t("Target groups"), groups, default=groups, key=key)
     return df[df["target_group"].isin(sel)]

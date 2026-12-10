@@ -48,6 +48,7 @@ def render():
                  width="stretch",
                  column_config=col_labels(d.rename(columns={"CV_eqa": "EQA CV %", "CV_kit": "Kit CV % (IFU)"}), **{c: st.column_config.NumberColumn(format="%.1f") for c in
                                 ["EQA CV %", "Kit CV % (IFU)", "Kit share of variance (%)"]}))
-    st.caption(f"Kit CV = {stat.lower()} of IFU {basis} entries ({len(ref)} values). Share = 100 × (CV_kit/CV_EQA)². "
-               "Values above 100 % mean the IFU claims are not reproduced in the field or the EQA material behaves "
-               "differently (commutability).")
+    st.caption(t("Kit CV = {stat} of IFU {basis} entries ({n} values). Share = 100 × (CV_kit/CV_EQA)². Values "
+                 "above 100 % mean the IFU claims are not reproduced in the field or the EQA material "
+                 "behaves differently (commutability).")
+               .format(stat=t(stat).lower(), basis=basis, n=len(ref)))

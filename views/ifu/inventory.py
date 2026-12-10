@@ -35,7 +35,7 @@ def render():
 
     view = d[["kit_id", "manufacturer", "country", "product", "platform", "regulatory", "ifu_source", "ifu_region",
               "status", "has_lod", "has_precision"]]
-    st.caption(f"{len(view)} of {len(inv)} assays")
+    st.caption(t("{shown} of {total} assays").format(shown=len(view), total=len(inv)))
     ev = st.dataframe(
         view, hide_index=True, width="stretch", height=420, on_select="rerun", selection_mode="single-row",
         column_config=col_labels(view, **{
@@ -76,7 +76,7 @@ def render():
         v = p.verification[p.verification["kit_id"] == kit]
         if len(v):
             vv = v.iloc[0]
-            st.markdown(f"**Verification:** {vv['result']} ({vv['date']})")
+            st.markdown(t("**Verification:** {result} ({date})").format(result=vv["result"], date=vv["date"]))
             if vv.get("open_points"):
                 st.caption(f"Open points: {vv['open_points']}")
 

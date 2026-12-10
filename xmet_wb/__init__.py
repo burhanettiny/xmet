@@ -7,5 +7,5 @@ assignment and uncertainty budgets for digital-PCR reference materials, and
 uncertainty of limits of detection of qualitative tests.
 """
 
-__version__ = "1.8.0"
+__version__ = "1.9.0"
 __app_name__ = "XMET Metrology Workbench"

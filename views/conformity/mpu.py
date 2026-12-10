@@ -54,11 +54,12 @@ def _rule_inputs(u: float, prefix: str):
             target = c[2].select_slider("Target specific risk at the limit", [0.005, 0.01, 0.025, 0.05, 0.10],
                                         value=0.025, format_func=lambda v: f"{v:.1%}", key=f"{prefix}_target")
             g = cf.g_for_specific_risk(target)
-            c[2].caption(f"g = {g:.2f}, guard band w = {g * u:.3g}")
+            c[2].caption(t("g = {g}, guard band w = {w}").format(g=f"{g:.2f}", w=f"{g * u:.3g}"))
         else:
             g = c[2].number_input("g", min_value=0.0, max_value=6.0, value=1.64, step=0.01,
                                   key=f"{prefix}_g")
-            c[2].caption(f"Guard band w = {g * u:.3g}; risk at the limit {stats.norm.sf(g):.1%}")
+            c[2].caption(t("Guard band w = {w}; risk at the limit {risk}")
+            .format(w=f"{g * u:.3g}", risk=f"{stats.norm.sf(g):.1%}"))
     return mode, g
 
 
@@ -102,7 +103,7 @@ def _single():
 
     k = st.columns(4)
     kpi(k[0], a["decision"], t("Decision"),
-        f"acceptance interval {_fmt(a['al'])} … {_fmt(a['au'])}")
+        t("acceptance interval {low} … {high}").format(low=_fmt(a["al"]), high=_fmt(a["au"])))
     kpi(k[1], f"{a['pc']:.1%}", t("Conformance probability"), t("that the measurand is within specification"))
     kpi(k[2], f"{a['specific_risk']:.1%}", t("Specific risk of this decision"), a["risk_type"])
     kpi(k[3], _fmt(a["guard_band"]), t("Guard band w"), f"g = {a['g']:.2f}" if mode != "simple" else "no guard band")
@@ -122,9 +123,11 @@ def _single():
         tgt = st.select_slider("Target specific risk for this result", [0.01, 0.025, 0.05, 0.10],
                                value=0.05, format_func=lambda v: f"{v:.0%}", key="s_need")
         need = cf.u_for_target_risk(tl, tu, y, tgt)
-        st.markdown(f"For the result {y:g} to carry a specific risk of at most {tgt:.0%}, the standard "
-                    f"uncertainty would have to be **{need:.3g}** or smaller (currently {u:g}; "
-                    f"{'already sufficient' if u <= need else f'a {u / need:.1f}-fold reduction'}).")
+        st.markdown(t("For the result {y} to carry a specific risk of at most {target}, the standard uncertainty "
+                      "would have to be **{needed}** or smaller (currently {current}; {verdict}).")
+                    .format(y=f"{y:g}", target=f"{tgt:.0%}", needed=f"{need:.3g}", current=f"{u:g}",
+                            verdict=t("already sufficient") if u <= need
+                            else t("a {factor}-fold reduction").format(factor=f"{u / need:.1f}")))
 
 
 def _decision_figure(a):
@@ -214,8 +217,9 @@ def _risk():
         tab = cf.risk_vs_guardband(tl, tu, u, m0, s0, gs, mode if mode != "simple" else "guarded_acceptance")
         show(_risk_figure(tab, g if mode != "simple" else 0.0), key="cf_riskg")
         gbal = float(tab.loc[tab["Total risk (%)"].idxmin(), "g"])
-        st.caption(f"Minimum total risk at g ≈ {gbal:.2f}. Guarded acceptance always trades producer's risk "
-                   "for consumer's risk; which matters more is a policy decision, not a statistical one.")
+        st.caption(t("Minimum total risk at g ≈ {g}. Guarded acceptance always trades producer's risk for "
+                     "consumer's risk; which matters more is a policy decision, not a statistical one.")
+                   .format(g=f"{gbal:.2f}"))
     with st.expander(t("Risk table")):
         st.dataframe(tab, hide_index=True, width="stretch",
                      column_config=col_labels(tab, **{c_: st.column_config.NumberColumn(format="%.3f") for c_ in tab.columns}))

@@ -185,7 +185,7 @@ def budget_bars(levels: list[tuple[str, float]], aps: float, remaining: float, o
         hovertemplate="Combined to %{y}: %{x:.2f} %<extra></extra>"))
     if np.isfinite(remaining):
         fig.add_trace(go.Bar(
-            y=["Available for routine kit imprecision"], x=[remaining], orientation="h",
+            y=[tr("Available for routine kit imprecision")], x=[remaining], orientation="h",
             name=tr("Remaining budget"), marker=dict(color=GOOD, line=dict(color=SURFACE, width=2), cornerradius=4),
             text=[f"{remaining:.1f} %"], textposition="outside", textfont=dict(color=INK2),
             hovertemplate="Remaining for routine imprecision: %{x:.2f} %<extra></extra>"))

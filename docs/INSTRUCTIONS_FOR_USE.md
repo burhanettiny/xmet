@@ -287,7 +287,7 @@ Run the suite with `pytest -q` after `pip install -r requirements-dev.txt`.
 | Item | Value |
 |---|---|
 | Name | XMET Metrology Workbench |
-| Version | 1.8.0 |
+| Version | 1.9.0 |
 | Repository | https://github.com/burhanettiny/xmet |
 | Licence | MIT |
 | Author | Burhanettin Yalçınkaya, TÜBİTAK UME, Bioanalysis Laboratory |
@@ -319,6 +319,7 @@ Do not attach confidential or consortium data to an issue.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.9.0 | 2026-12-10 | Interface complete in all nine languages (716 strings), sentences with numbers included. |
 | 1.8.0 | 2026-12-10 | Chart labels and table headings translated; blank A1.1.4 workbook; demo loads on the first click. |
 | 1.7.0 | 2026-12-08 | Interface fully translated: 561 strings in each of the nine languages, page contents included. |
 | 1.6.0 | 2026-12-04 | Gapped alignment in the variant module; value-assignment report for dPCR; decision record for the altNAAT selector. |

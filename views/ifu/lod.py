@@ -26,8 +26,10 @@ def render():
             show(ch.lod_strip(lod, u), key="lodstrip")
             d = lod[lod["unit_eff"] == u]["lod_value"]
             if len(d) > 1:
-                st.caption(f"{len(d)} values in {u}: median {d.median():.3g}, range {d.min():.3g}–{d.max():.3g} "
-                           f"({(d.max() / d.min()):.0f}-fold). Hover a point for strain and LoD criterion.")
+                st.caption(t("{n} values in {unit}: median {median}, range {low}–{high} ({fold}-fold). "
+                             "Hover a point for strain and LoD criterion.")
+                           .format(n=len(d), unit=u, median=f"{d.median():.3g}", low=f"{d.min():.3g}",
+                                   high=f"{d.max():.3g}", fold=f"{(d.max() / d.min()):.0f}"))
         cp = lod[lod["lod_cpml"].notna()]
         if len(cp):
             st.markdown(t("**Copy-based LoDs harmonised to copies/mL**"))

@@ -69,7 +69,7 @@ def render():
         st.error(str(exc), icon=":material/error:")
         return
     except Exception as exc:  # noqa: BLE001
-        st.error(f"The oligo table could not be read: {exc}", icon=":material/error:")
+        st.error(t("The oligo table could not be read: {error}").format(error=exc), icon=":material/error:")
         return
     seqs: dict[str, str] = {}
     for f in fa_up:
@@ -206,7 +206,7 @@ def _oligo_detail(results, oligos, win):
     kpi(c[0], int((d["Mismatches"] == 0).sum()), t("Sequences with no mismatch"), f"of {len(d)}")
     kpi(c[1], f"{d['Mismatches'].max():.0f}", t("Most mismatches in one sequence"))
     worst_near = int((d["Distance of worst mismatch from 3' end"] < win).sum())
-    kpi(c[2], worst_near, f"Sequences with a mismatch in the last {win} nt")
+    kpi(c[2], worst_near, t("Sequences with a mismatch in the last {n} nt").format(n=win))
     kpi(c[3], int((d["Category"] == "Not found").sum()), t("Not found"), f"above {int(d['Length'].iloc[0])} nt scan")
     st.write("")
     st.markdown(f"**Where the mismatches fall along {sel}** (5'→3', {int(row['sequence'].__len__())} nt)")
@@ -277,10 +277,12 @@ def _consequence(results, roll, oligos, seqs):
         return
     out = inc.apparent_loss(dct, eff)
     c[2].metric(t("Factor (1 + E)^ΔCt"), f"{out['factor']:.1f} ×")
-    st.markdown(f"With E = {eff:.0%}, a delay of **{dct:g} cycles** means the quantity of such a variant is "
-                f"measured **{out['factor']:.1f} times too low** (an underestimate of "
-                f"{out['underestimate_percent']:.0f} %), and the detection limit for it is "
-                f"**{out['factor']:.1f} times higher** than the value stated for a matched target.")
+    st.markdown(
+        t("With E = {efficiency}, a delay of **{cycles} cycles** means the quantity of such a variant is "
+          "measured **{factor} times too low** (an underestimate of {percent} %), and the detection "
+          "limit for it is **{factor} times higher** than the value stated for a matched target.")
+        .format(efficiency=f"{eff:.0%}", cycles=f"{dct:g}", factor=f"{out['factor']:.1f}",
+                percent=f"{out['underestimate_percent']:.0f}"))
     st.caption(t("The same relation is used in the LoD uncertainty and dPCR modules, so a mismatch found here "
                "can be carried straight into a target-uncertainty argument."))
     st.divider()

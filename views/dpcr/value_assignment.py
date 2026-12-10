@@ -89,12 +89,12 @@ def render():
                               placeholder=t("required"))
     dil = c[5].number_input(t("Dilution factor"), 1.0, 1e9, value=1.0, step=1.0, format="%g", key="dp_dil",
                             help=t("1 means the sample was measured undiluted."))
-    missing = [n for n, v in [("partition volume", v_nl), ("u(V)", u_v), ("reaction volume", v_rxn),
-                              ("template volume", v_tmp), ("u(template pipetting)", u_tmp)] if v is None]
+    missing = [t(n) for n, v in [("partition volume", v_nl), ("u(V)", u_v), ("reaction volume", v_rxn),
+                                 ("template volume", v_tmp), ("u(template pipetting)", u_tmp)] if v is None]
     if missing:
-        st.info("Enter " + ", ".join(missing) + " to compute. Values are left empty rather than given a "
-                "plausible-looking default, so that no number here is one this tool invented.",
-                icon=":material/edit:")
+        st.info(t("Enter {fields} to compute. Values are left empty rather than given a plausible-looking "
+                  "default, so that no number here is one this tool invented.")
+                .format(fields=", ".join(missing)), icon=":material/edit:")
         return
     st.session_state["dp_settings"] = dict(v_nl=v_nl, u_v=u_v, v_rxn=v_rxn, v_tmp=v_tmp, u_tmp=u_tmp, dil=dil)
 
@@ -199,8 +199,9 @@ def _single(v_nl, u_v, v_rxn, v_tmp, u_tmp, dil):
         fig.update_yaxes(title="u_rel from counting (%)", type="log", tickvals=[0.2, 0.5, 1, 2, 5, 10, 20],
                          minor=dict(showgrid=False))
         show(base_layout(fig, None, height=360), key="dp_lam")
-        st.caption(f"95 % Wilson interval of the positive fraction: {lo:.4f}–{hi:.4f}. Counting precision is best "
-                   "near λ ≈ 1.6; at very low or very high occupancy it deteriorates quickly.")
+        st.caption(t("95 % Wilson interval of the positive fraction: {low}–{high}. Counting precision is best "
+                     "near λ ≈ 1.6; at very low or very high occupancy it deteriorates quickly.")
+                   .format(low=f"{lo:.4f}", high=f"{hi:.4f}"))
 
     with st.expander(t("Monte Carlo check (GUM Supplement 1)")):
         mc = r.monte_carlo()
@@ -230,8 +231,8 @@ def _replicates(v_nl, v_rxn, v_tmp, dil):
         st.info(t("Enter at least two reactions."))
         return res
     m = st.columns(4)
-    kpi(m[0], f"{res['mean']:,.1f}", t("Mean copies/µL (sample)"), f"N = {res['N']} reactions")
-    kpi(m[1], f"{res['cv']:.2f} %", t("Observed CV"), f"u(mean) = {res['u_mean_rel']:.2f} %")
+    kpi(m[0], f"{res['mean']:,.1f}", t("Mean copies/µL (sample)"), t("N = {n} reactions").format(n=res["N"]))
+    kpi(m[1], f"{res['cv']:.2f} %", t("Observed CV"), t("u(mean) = {u} %").format(u=f"{res['u_mean_rel']:.2f}"))
     kpi(m[2], f"{res['cv_expected']:.2f} %", t("Expected CV from counting"))
     flag = res["p_overdispersion"] < 0.05
     kpi(m[3], f"{res['dispersion_ratio']:.2f}", t("Dispersion ratio (obs²/exp²)"),
@@ -269,9 +270,11 @@ def _rm_budget(u_v):
         ch = _table("characterisation", "characterisation data", "run = day/run/laboratory, value = concentration")
         rc = dpcr.characterisation(ch, "run", "value")
         if rc:
-            st.markdown(f"Value **{rc['value']:,.4g}** from {rc['p']} runs; u_char (statistical) = "
-                        f"**{rc['u_char_rel']:.2f} %** = s(run means)/√p. Within-run CV {rc['cv_within_rel']:.2f} %, "
-                        f"between-run CV {rc['cv_between_rel']:.2f} %.")
+            st.markdown(t("Value **{value}** from {runs} runs; u_char (statistical) = **{u_char} %** = "
+                          "s(run means)/√p. Within-run CV {within} %, between-run CV {between} %.")
+                        .format(value=f"{rc['value']:,.4g}", runs=rc["p"],
+                                u_char=f"{rc['u_char_rel']:.2f}", within=f"{rc['cv_within_rel']:.2f}",
+                                between=f"{rc['cv_between_rel']:.2f}"))
             comps["Characterisation – statistical"] = rc["u_char_rel"]
             ctx["characterisation"] = rc
             if u_v:
@@ -285,8 +288,11 @@ def _rm_budget(u_v):
         hm = _table("homogeneity", "homogeneity data", "unit = unit/vial ID, value = result (replicates per unit)")
         rh = dpcr.homogeneity(hm, "unit", "value")
         if rh:
-            st.markdown(f"ANOVA: F = {rh['F']:.2f} (p = {rh['p']:.3f}); s_bb = {rh['s_bb_rel']:.2f} %, "
-                        f"u*_bb = {rh['u_star_rel']:.2f} % → **u_hom = {rh['u_hom_rel']:.2f} %** ({rh['basis']}).")
+            st.markdown(t("ANOVA: F = {f} (p = {p}); s_bb = {s_bb} %, u*_bb = {u_star} % → "
+                          "**u_hom = {u_hom} %** ({basis}).")
+                        .format(f=f"{rh['F']:.2f}", p=f"{rh['p']:.3f}", s_bb=f"{rh['s_bb_rel']:.2f}",
+                                u_star=f"{rh['u_star_rel']:.2f}", u_hom=f"{rh['u_hom_rel']:.2f}",
+                                basis=rh["basis"]))
             comps["Homogeneity (between-unit)"] = rh["u_hom_rel"]
             ctx["homogeneity"] = rh
             figs.append(("Between-unit homogeneity", _hom_plot(hm, rh)))
@@ -298,9 +304,10 @@ def _rm_budget(u_v):
         stb = _table("stability", "long-term stability data", "time (e.g. months), value")
         rs = dpcr.stability(stb, "time", "value", sl) if sl is not None else None
         if rs:
-            st.markdown(f"Slope {rs['slope_rel_per_unit']:+.3f} %/time unit (p = {rs['p_slope']:.3f}, "
-                        f"{'significant' if rs['significant'] else 'not significant'}); "
-                        f"**u_lts = {rs['u_stab_rel']:.2f} %** for {sl:g} time units.")
+            st.markdown(t("Slope {slope} %/time unit (p = {p}, {verdict}); **u_lts = {u} %** for {life} time units.")
+                        .format(slope=f"{rs['slope_rel_per_unit']:+.3f}", p=f"{rs['p_slope']:.3f}",
+                                verdict=t("significant") if rs["significant"] else t("not significant"),
+                                u=f"{rs['u_stab_rel']:.2f}", life=f"{sl:g}"))
             if rs["significant"]:
                 st.warning(t("Significant trend – shorten the shelf life or correct the value for degradation."),
                            icon=":material/trending_down:")
@@ -314,8 +321,9 @@ def _rm_budget(u_v):
         sts = _table("stability_short", "short-term stability data", "time (e.g. weeks at 37 °C), value")
         rss = dpcr.stability(sts, "time", "value", tt) if tt is not None else None
         if rss:
-            st.markdown(f"**u_sts = {rss['u_stab_rel']:.2f} %** for {tt:g} time units "
-                        f"(slope p = {rss['p_slope']:.3f}).")
+            st.markdown(t("**u_sts = {u} %** for {duration} time units (slope p = {p}).")
+                        .format(u=f"{rss['u_stab_rel']:.2f}", duration=f"{tt:g}",
+                                p=f"{rss['p_slope']:.3f}"))
             comps["Short-term stability"] = rss["u_stab_rel"]
             ctx["short_stability"] = rss
 
@@ -342,7 +350,7 @@ def _rm_budget(u_v):
         if rc:
             U_abs = rc["value"] * kf * u / 100
             statement = m.format_result(rc["value"], U_abs, kf, u)
-            st.success(f"Assigned value: **{statement}**", icon=":material/verified:")
+            st.success(t("Assigned value: **{statement}**").format(statement=statement), icon=":material/verified:")
         target = 20.0
         st.caption(f"XMET target for dPCR RMPs: expanded uncertainty < {target:g} %. "
                    + ("This budget meets it." if kf * u < target else "This budget does not meet it."))

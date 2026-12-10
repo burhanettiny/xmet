@@ -126,8 +126,8 @@ result: see section 1.
 
 The interface is translated into the working languages of the partner institutes — English, German, French,
 Turkish, Korean, Slovenian, Swedish, Italian and Spanish — and the language is chosen in the sidebar.
-Every string a user reads is translated — 561 of them in each language, page contents and method explanations
-included. Translations live in `locales/*.json`, keyed on the English source text, so adding a language means
+Every string a user reads is translated — 716 of them in each language: page contents, method explanations,
+chart titles, table headings and the sentences that carry numbers. Translations live in `locales/*.json`, keyed on the English source text, so adding a language means
 adding one file and a missing phrase falls back to English rather than showing a key.
 
 The instructions for use and **the contents of every exported file** stay in English, so that a report means

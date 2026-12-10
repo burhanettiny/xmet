@@ -28,16 +28,18 @@ def render():
     with tabs[0]:
         show_ci = st.toggle(t("Show 95 % confidence intervals"), value=True)
         show(ch.cv_dots(d, show_ci, tr=t), key="cvdots")
-        st.caption(f"E = {p.efficiency:.2f} assumed where the IFU gives no efficiency. Confidence intervals use "
-                   "χ² with n − 1 degrees of freedom; for nested designs (site × day × run) the true interval is wider.")
+        st.caption(t("E = {efficiency} assumed where the IFU gives no efficiency. Confidence intervals use χ² "
+                     "with n − 1 degrees of freedom; for nested designs (site × day × run) the true "
+                     "interval is wider.").format(efficiency=f"{p.efficiency:.2f}"))
 
     with tabs[1]:
         aps = st.number_input(t("Reference line: APS (%)"), 0.0, 200.0, float(p.assumptions.get("aps") or 20), 1.0)
         show(ch.cv_curve(d, (0.9, 1.0), aps, tr=t), key="curve")
         sd_lim = m.sd_ct_from_cv(aps, p.efficiency)
-        st.markdown(f"With E = {p.efficiency:.0%}, a CV of **{aps:g} %** corresponds to an SD of only "
-                    f"**{sd_lim:.3f} Ct**. A small Ct dispersion already implies a large concentration dispersion – "
-                    "the reason why Ct-based precision claims must be translated before being compared with an APS.")
+        st.markdown(t("With E = {efficiency}, a CV of **{aps} %** corresponds to an SD of only **{sd} Ct**. A small "
+                      "Ct dispersion already implies a large concentration dispersion – the reason why "
+                      "Ct-based precision claims must be converted before being compared with an APS.")
+                    .format(efficiency=f"{p.efficiency:.0%}", aps=f"{aps:g}", sd=f"{sd_lim:.3f}"))
         cc = st.columns(3)
         sd_in = cc[0].number_input(t("SD Ct"), 0.0, 3.0, 0.30, 0.01)
         e_in = cc[1].number_input(t("Efficiency"), 0.5, 1.2, float(p.efficiency), 0.01)

@@ -54,7 +54,7 @@ def render():
             if not np.isfinite(aps):
                 st.error(t("No observed CVs for this selection."))
                 st.stop()
-            st.metric(t("State-of-the-art APS"), f"{aps:.1f} %", help=f"P{pct} of {len(obs)} CV entries")
+            st.metric(t("State-of-the-art APS"), f"{aps:.1f} %", help=t("P{pct} of {n} CV entries").format(pct=pct, n=len(obs)))
     with c3:
         frac_opt = st.radio(t("Fraction of APS for the reference"), ["1/3", "1/2", "Custom"],
                             index=0 if abs(float(a.get("fraction") or 1 / 3) - 1 / 3) < 1e-6 else 2, format_func=t)
@@ -69,7 +69,7 @@ def render():
     kpi(k[1], f"{ref['u_ref']:.1f} %", t("Max. u for RMP/RM"), f"= {frac:.2f} × APS")
     kpi(k[2], f"{ref['U_ref_k2']:.1f} %", t("Max. U for RMP/RM (k = 2)"))
     ok = protocol_U <= ref["U_ref_k2"] + 1e-9
-    kpi(k[3], "Within limit" if ok else "Exceeds limit", f"Protocol target U = {protocol_U:g} %",
+    kpi(k[3], "Within limit" if ok else "Exceeds limit", t("Protocol target U = {u} %").format(u=f"{protocol_U:g}"),
         "Protocol target sufficient" if ok else "Tighten the RMP target or revisit the APS")
     st.write("")
 
@@ -105,8 +105,9 @@ def render():
             + (f"**{share_ok:.0f} %** of the {len(o)} selected IFU precision entries are within this limit "
                f"(median observed CV {o.median():.1f} %)." if len(o) else ""))
     else:
-        st.error(f"The calibration chain alone ({combined:.1f} %) already exceeds the APS ({aps:.1f} %). "
-                 "No budget remains for the measurement procedure.", icon=":material/error:")
+        st.error(t("The calibration chain alone ({combined} %) already exceeds the APS ({aps} %). No budget "
+                   "remains for the measurement procedure.")
+                 .format(combined=f"{combined:.1f}", aps=f"{aps:.1f}"), icon=":material/error:")
 
     # ---- 3. Sensitivity -------------------------------------------------
     st.subheader(t("3 · How much does a better RMP help?"), anchor=False)
@@ -122,7 +123,7 @@ def render():
     if len(o):
         fig.add_hline(y=float(o.median()), line=dict(color=ch.SERIES[2], dash="dash"),
                       annotation_text=f"median observed kit CV {o.median():.1f} %", annotation_position="bottom right")
-    fig.update_xaxes(title="Standard uncertainty of the RMP / primary RM (%)")
+    fig.update_xaxes(title=t("Standard uncertainty of the RMP / primary RM (%)"))
     fig.update_yaxes(title="Remaining budget (%)", rangemode="tozero")
     show(ch.base_layout(fig, None, height=340, legend=False), key="sens")
     st.caption(t("The curve is flat at small RMP uncertainties: once u(RMP) is well below the other contributions, "

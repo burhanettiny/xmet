@@ -17,7 +17,8 @@ OUTCOME_COLOUR = {"Commutable": GOOD, "Inconclusive": SERIES[3], "Non-commutable
 
 def _table(key: str, schema: pd.DataFrame, label: str, help_text: str):
     st.session_state.setdefault(key, schema.copy())
-    up = st.file_uploader(f"{label} (CSV / XLSX)", type=["csv", "xlsx"], key=f"{key}_up")
+    up = st.file_uploader(t("{what} (CSV / XLSX)").format(what=t(label)), type=["csv", "xlsx"],
+                          key=f"{key}_up")
     if up is not None and st.session_state.get(f"{key}_name") != up.name:
         df = pd.read_csv(up) if up.name.endswith(".csv") else pd.read_excel(up)
         df.columns = [str(c).strip().lower() for c in df.columns]
@@ -32,7 +33,7 @@ def _table(key: str, schema: pd.DataFrame, label: str, help_text: str):
             st.session_state[f"{key}_name"] = up.name
             st.session_state.pop(f"{key}_ed", None)
             st.session_state["cm_is_demo"] = False
-    st.caption(help_text)
+    st.caption(t(help_text))
     out = st.data_editor(st.session_state[key], num_rows="dynamic", hide_index=True, width="stretch",
                          key=f"{key}_ed", height=260)
     return out
@@ -127,7 +128,7 @@ def render():
     k = st.columns(4)
     kpi(k[0], len(cl), t("Clinical samples"),
         "fewer than the 30 the IFCC asks for" if len(cl) < 30 else "meets the IFCC minimum")
-    kpi(k[1], f"{fit.slope:.3f}", f"Slope ({fit.method})",
+    kpi(k[1], f"{fit.slope:.3f}", t("Slope ({method})").format(method=fit.method),
         f"95 % CI {fit.slope_ci[0]:.3f}–{fit.slope_ci[1]:.3f}" if np.isfinite(fit.slope_ci[0]) else None)
     unit = " %" if relative else ""
     kpi(k[2], f"{res['s_difference']:.3g}", t("SD of clinical-sample differences"),
@@ -139,7 +140,7 @@ def render():
 
     left, right = st.columns(2, gap="large")
     with left:
-        st.markdown(f"**{name_y} against {name_x}**")
+        st.markdown(t("**{y} against {x}**").format(y=name_y, x=name_x))
         show(_scatter(res, name_x, name_y), key="cm_scatter")
     with right:
         st.markdown(t("**Difference from the clinical-sample regression**"))
@@ -154,8 +155,9 @@ def render():
                                 if tab[c_].dtype.kind == "f"}))
     inc = int((tab["Outcome"] == "Inconclusive").sum())
     if inc:
-        st.warning(f"{inc} material(s) inconclusive. That is a statement about the study, not about the "
-                   "material: more clinical samples, or more replicates on the material, narrow the interval.",
+        st.warning(t("{n} material(s) inconclusive. That is a statement about the study, not about the material: "
+                     "more clinical samples, or more replicates on the material, narrow the interval.")
+                   .format(n=inc),
                    icon=":material/help:")
     st.caption(t("A material judged commutable for this pair of procedures is not commutable in general; the "
                "assessment holds only for the two procedures, the measurand and the concentrations studied."))

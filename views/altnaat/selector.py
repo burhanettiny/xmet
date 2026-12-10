@@ -69,7 +69,8 @@ def render():
                                                  "Scale anchors": st.column_config.TextColumn(width="large")}))
             st.session_state["alt_criteria_cur"] = crit
             tot = pd.to_numeric(crit["Weight"], errors="coerce").sum()
-            st.caption(f"Sum of weights: {tot:g} (weights are normalised, so they need not add up to 100).")
+            st.caption(t("Sum of weights: {total} (weights are normalised, so they need not add up to 100).")
+                   .format(total=f"{tot:g}"))
         with b:
             st.markdown(t("**Candidates**"))
             cand = st.data_editor(st.session_state["alt_candidates"], num_rows="dynamic", hide_index=True,
@@ -121,7 +122,7 @@ def render():
                 st.session_state["alt_scores"][r] = ed
                 filled = ed.notna().to_numpy().mean() * 100 if ed.size else 0
                 d1, d2 = st.columns([3, 1])
-                d1.caption(f"{filled:.0f} % of cells scored.")
+                d1.caption(t("{pct} % of cells scored.").format(pct=f"{filled:.0f}"))
                 if d2.button(t("Remove rater"), icon=":material/delete:", key=f"alt_rm_{r}"):
                     st.session_state["alt_scores"].pop(r)
                     st.rerun()
@@ -205,7 +206,7 @@ def _results(scores, weights):
     kpi(k[0], top, t("Highest weighted score"), f"{ws.iloc[0]['Score (0–100)']:.0f} / 100")
     kpi(k[1], f"{stab.loc[top, 'P(rank 1) %']:.0f} %", t("Probability it stays first"),
         t("under perturbed weights"))
-    kpi(k[2], len(scores), t("Raters"), f"{len(agg)} candidates · {agg.shape[1]} criteria")
+    kpi(k[2], len(scores), t("Raters"), t("{n} candidates · {k} criteria").format(n=len(agg), k=agg.shape[1]))
     kpi(k[3], f"{kw['W']:.2f}" if kw else "–", t("Kendall's W (agreement)"),
         (f"p = {kw['p']:.3f}" if kw else "needs ≥ 2 raters"))
     st.write("")
@@ -232,8 +233,10 @@ def _results(scores, weights):
     if kw:
         txt = ("strong" if kw["W"] >= 0.7 else "moderate" if kw["W"] >= 0.5 else "weak" if kw["W"] >= 0.3
                else "very weak")
-        st.markdown(f"Kendall's W = **{kw['W']:.2f}** ({txt} agreement; χ² = {kw['chi2']:.1f}, df = {kw['df']}, "
-                    f"p = {kw['p']:.3f}) on the rankings each rater's own scores produce.")
+        st.markdown(t("Kendall's W = **{w}** ({strength} agreement; χ² = {chi2}, df = {df}, p = {p}) on the "
+                      "rankings each rater's own scores produce.")
+                    .format(w=f"{kw['W']:.2f}", strength=txt, chi2=f"{kw['chi2']:.1f}",
+                            df=kw["df"], p=f"{kw['p']:.3f}"))
         st.dataframe(rr, width="stretch", column_config=col_labels(rr, **{c: st.column_config.NumberColumn(format="%.1f")
                                                          for c in rr.columns}))
         dis = an.disagreement(scores)

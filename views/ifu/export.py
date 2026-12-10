@@ -24,7 +24,8 @@ def render():
         st.info(t("The uncertainty budget uses the workbook defaults. Adjust it on **Target uncertainty** first to "
                 "include your own scenario."), icon=":material/tune:")
     else:
-        st.success(f"Uncertainty budget from **Target uncertainty** will be included (APS {b['aps']:.1f} %).",
+        st.success(t("Uncertainty budget from **Target uncertainty** will be included (APS {aps} %).")
+                   .format(aps=f"{b['aps']:.1f}"),
                    icon=":material/check:")
 
     author = st.text_input(t("Prepared by (shown in the report header)"), value="TÜBİTAK UME")
