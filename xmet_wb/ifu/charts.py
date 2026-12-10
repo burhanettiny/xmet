@@ -20,26 +20,30 @@ from .processing import STATUS_ORDER
 # Overview
 # ---------------------------------------------------------------------------
 
-def status_bars(inv: pd.DataFrame) -> go.Figure:
+def status_bars(inv: pd.DataFrame, tr=str) -> go.Figure:
     counts = inv["status"].value_counts().reindex(STATUS_ORDER, fill_value=0)
+    # STATUS_ORDER is the template's own fixed vocabulary, not free text a
+    # reviewer typed, so the labels can be translated for the axis.
+    counts.index = [tr(str(x)) for x in counts.index]
     fig = go.Figure(go.Bar(
         x=counts.values, y=counts.index, orientation="h",
         marker=dict(color=BLUE_RAMP[: len(counts)], line=dict(color=SURFACE, width=2), cornerradius=4),
         text=counts.values, textposition="outside", textfont=dict(color=INK2),
-        hovertemplate="%{y}: %{x} kits<extra></extra>", cliponaxis=False,
+        hovertemplate="%{y}: %{x}<extra></extra>", cliponaxis=False,
     ))
     fig.update_xaxes(range=[0, max(counts.max(), 1) * 1.15])
     fig.update_yaxes(autorange="reversed", showgrid=False)
-    fig.update_xaxes(title="Kits", showgrid=True)
-    return base_layout(fig, "Review progress per kit", height=280, legend=False)
+    fig.update_xaxes(title=tr("Kits"), showgrid=True)
+    return base_layout(fig, tr("Review progress per kit"), height=280, legend=False)
 
 
-def count_bars(series: pd.Series, title: str, xlabel: str = "Count", top: int = 12, height=None) -> go.Figure:
+def count_bars(series: pd.Series, title: str, xlabel: str = "Count", top: int = 12, height=None,
+               tr=str) -> go.Figure:
     s = series.dropna().astype(str).value_counts()
     if s.empty:
-        return empty_figure("No data")
+        return empty_figure(tr("No data"))
     if len(s) > top:
-        s = pd.concat([s.iloc[:top], pd.Series({"Other": s.iloc[top:].sum()})])
+        s = pd.concat([s.iloc[:top], pd.Series({tr("Other"): s.iloc[top:].sum()})])
     fig = go.Figure(go.Bar(
         x=s.values, y=s.index, orientation="h",
         marker=dict(color=SERIES[0], line=dict(color=SURFACE, width=2), cornerradius=4),
@@ -231,7 +235,7 @@ def eudamed_scope(eud: pd.DataFrame) -> go.Figure:
 def stacked_by(eud: pd.DataFrame, row: str, col: str, order: list | None = None, top: int = 10) -> go.Figure:
     d = eud[eud[row].notna()]
     if d.empty:
-        return empty_figure("No data")
+        return empty_figure(tr("No data"))
     keep = d[row].value_counts().index[:top]
     d = d[d[row].isin(keep)]
     t = d.groupby([row, col]).size().unstack(fill_value=0)

@@ -12,6 +12,7 @@ import streamlit as st
 from xmet_wb.ifu.loader import WorkbookError, load_workbook
 from xmet_wb.ifu.processing import Processed, process
 from xmet_wb.ifu.quality import run_checks
+from xmet_wb.ifu.template import blank_workbook
 
 ROOT = Path(__file__).resolve().parents[2]
 DEMO = ROOT / "sample_data" / "demo_workbook.xlsx"
@@ -42,20 +43,36 @@ def ifu_sidebar():
                               help=t("The data-collection template agreed in A1.1.4. The file is processed in memory "
                                    "for this session only and is not stored."))
         if up is not None:
-            st.session_state["file_bytes"] = up.getvalue()
-            st.session_state["file_name"] = up.name
+            data = up.getvalue()
+            if st.session_state.get("file_bytes") != data:
+                # Rerun so the page that called this sidebar sees the new file on
+                # this interaction rather than on the next one. The guard keeps it
+                # from looping, because the uploader hands back the same bytes on
+                # every run while a file is attached.
+                st.session_state["file_bytes"] = data
+                st.session_state["file_name"] = up.name
+                st.rerun()
         c1, c2 = st.columns(2)
         if c1.button(t("common.demo_short"), width="stretch", icon=":material/science:", key="ifu_demo",
                      help=t("Load a synthetic workbook (fictitious kits) to explore the module.")):
             st.session_state["file_bytes"] = DEMO.read_bytes()
             st.session_state["file_name"] = "demo_workbook.xlsx (synthetic)"
+            st.rerun()
         if c2.button(t("common.clear"), width="stretch", icon=":material/close:", key="ifu_clear",
                      disabled="file_bytes" not in st.session_state):
             for k in ("file_bytes", "file_name"):
                 st.session_state.pop(k, None)
             st.rerun()
         if "file_bytes" in st.session_state:
-            st.caption(f"Loaded: **{st.session_state['file_name']}**")
+            st.caption(t("Loaded: {name}").format(name=f"**{st.session_state['file_name']}**"))
+        else:
+            st.download_button(t("Blank A1.1.4 workbook (.xlsx)"), blank_workbook(),
+                               file_name="XMET_A1.1.4_IFU_review_blank.xlsx", width="stretch",
+                               icon=":material/download:", key="ifu_blank",
+                               mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                               help=t("Every sheet and column the module reads, with nothing filled in. Use it "
+                                      "if you have not been sent the template agreed in A1.1.4, or to check "
+                                      "that a file you already have carries the headings the module expects."))
         st.markdown(f"**{t('common.settings')}**")
         st.session_state.setdefault("efficiency", 1.00)
         st.slider(t("Default amplification efficiency E"), 0.80, 1.05, key="efficiency", step=0.01,

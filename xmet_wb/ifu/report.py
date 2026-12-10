@@ -25,46 +25,81 @@ from .processing import Processed, pathogen_summary, precision_by_kit, strain_sp
 # Key findings (plain-language, generated from the data)
 # ---------------------------------------------------------------------------
 
-def key_findings(p: Processed, aps: float | None = None) -> list[str]:
-    out = []
+def key_findings(p: Processed, aps: float | None = None) -> list[tuple[str, dict]]:
+    """The headline statements, as a template and the numbers that fill it.
+
+    The statements are returned unrendered because they have two destinations
+    with different rules. The report is always English, so that a report means
+    the same thing in every institute; the interface is translated. Returning
+    the sentence already built would force one of the two to be wrong. The
+    template is the English sentence, which is also the translation key, and
+    every number is pre-formatted so that a translator only moves {names}
+    around and cannot change what a figure says.
+    """
+    out: list[tuple[str, dict]] = []
     inv = p.inventory
     if not inv.empty:
         n = len(inv)
         n_data = int((inv["has_lod"] | inv["has_precision"]).sum())
         n_re = int(inv["status"].isin(["Re-checked, 2nd reviewer pending", "Verified"]).sum())
         n_ver = int((inv["status"] == "Verified").sum())
-        out.append(f"{n} assays are listed in the inventory; IFU performance data have been extracted for "
-                   f"{n_data} of them, {n_re} have had an independent re-reading and {n_ver} are fully verified.")
+        out.append((
+            "{n} assays are listed in the inventory; IFU performance data have been extracted for {n_data} "
+            "of them, {n_re} have had an independent re-reading and {n_ver} are fully verified.",
+            {"n": n, "n_data": n_data, "n_re": n_re, "n_ver": n_ver}))
     lod = p.lod
     if not lod.empty:
-        units = lod["unit_eff"].nunique()
-        out.append(f"LoD is reported in {units} different units "
-                   f"({', '.join(sorted(lod['unit_eff'].dropna().unique()))}); only "
-                   f"{int(lod['lod_cpml'].notna().sum())} of {len(lod)} LoD entries can be expressed in copies/mL. "
-                   "Infectivity units are not interconvertible with copy numbers without a common reference material.")
+        out.append((
+            "LoD is reported in {units} different units ({unit_list}); only {n_cpml} of {n_lod} LoD entries "
+            "can be expressed in copies/mL. Infectivity units are not interconvertible with copy numbers "
+            "without a common reference material.",
+            {"units": lod["unit_eff"].nunique(),
+             "unit_list": ", ".join(sorted(lod["unit_eff"].dropna().unique())),
+             "n_cpml": int(lod["lod_cpml"].notna().sum()), "n_lod": len(lod)}))
         tc = lod[lod["unit_eff"] == "TCID50/mL"]["lod_value"]
         if len(tc) >= 2:
-            span = np.log10(tc.max() / tc.min())
-            out.append(f"LoD values in TCID50/mL range from {tc.min():.3g} to {tc.max():.3g} "
-                       f"({span:.1f} orders of magnitude across {lod.loc[tc.index, 'kit_id'].nunique()} kits).")
+            out.append((
+                "LoD values in TCID50/mL range from {low} to {high} ({span} orders of magnitude across "
+                "{n_kits} kits).",
+                {"low": f"{tc.min():.3g}", "high": f"{tc.max():.3g}",
+                 "span": f"{np.log10(tc.max() / tc.min()):.1f}",
+                 "n_kits": lod.loc[tc.index, "kit_id"].nunique()}))
         sp = strain_spread(lod)
         if not sp.empty:
             top = sp.iloc[0]
-            n10 = int((sp["Fold range"] >= 10).sum())
-            out.append(f"Within a single kit the LoD differs by up to {top['Fold range']:.0f}-fold between strains "
-                       f"({top['Kit']}, {top['Target / analyte']}, {top['Unit']}); {n10} of {len(sp)} kit/target "
-                       "combinations show a ≥10-fold strain dependence.")
+            out.append((
+                "Within a single kit the LoD differs by up to {fold}-fold between strains ({kit}, {target}, "
+                "{unit}); {n10} of {n_combos} kit/target combinations show a \u226510-fold strain dependence.",
+                {"fold": f"{top['Fold range']:.0f}", "kit": top["Kit"], "target": top["Target / analyte"],
+                 "unit": top["Unit"], "n10": int((sp["Fold range"] >= 10).sum()), "n_combos": len(sp)}))
     prec = p.precision
     if not prec.empty and prec["cv_used"].notna().any():
         d = prec[prec["cv_used"].notna()]
         med = d.groupby("component_short")["cv_used"].median().sort_values()
-        parts = ", ".join(f"{k.lower()} {v:.0f} %" for k, v in med.items())
-        out.append(f"Median imprecision expressed as CV of concentration (E = {p.efficiency:.0%} assumed where not "
-                   f"stated): {parts}. These values are dominated by levels close to the LoD.")
+        out.append((
+            "Median imprecision expressed as CV of concentration (E = {efficiency} assumed where not stated): "
+            "{components}. These values are dominated by levels close to the LoD.",
+            {"efficiency": f"{p.efficiency:.0%}",
+             "components": ", ".join(f"{k.lower()} {v:.0f} %" for k, v in med.items())}))
         if aps:
-            share = 100 * (d["cv_used"] > aps).mean()
-            out.append(f"{share:.0f} % of the precision entries exceed an APS of {aps:g} % (standard uncertainty).")
+            out.append((
+                "{share} % of the precision entries exceed an APS of {aps} % (standard uncertainty).",
+                {"share": f"{100 * (d['cv_used'] > aps).mean():.0f}", "aps": f"{aps:g}"}))
     return out
+
+
+def render_findings(findings, translate=None) -> list[str]:
+    """Fill the templates. Pass the interface's translator for the screen, and
+    nothing for a report, which stays English."""
+    out = []
+    for template, params in findings:
+        text = translate(template) if translate else template
+        try:
+            out.append(text.format(**params))
+        except (KeyError, IndexError, ValueError):
+            out.append(template.format(**params))    # a damaged translation falls back
+    return out
+
 
 
 # ---------------------------------------------------------------------------
@@ -152,7 +187,7 @@ def to_excel(p: Processed, budget: pd.DataFrame | None = None, checks: pd.DataFr
 
 def to_html(p: Processed, aps: float, budget_levels: list[tuple[str, float]], remaining: float,
             checks: pd.DataFrame | None = None, author: str = "") -> str:
-    findings = key_findings(p, aps)
+    findings = render_findings(key_findings(p, aps))
     inv = p.inventory
     k = {
         "Assays in inventory": len(inv),

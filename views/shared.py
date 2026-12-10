@@ -114,3 +114,24 @@ def excel_button(sheets: dict, name: str, label: str = "Download workbook (.xlsx
                 ws.column_dimensions[get_column_letter(i)].width = min(max(10, w + 2), 60)
     st.download_button(label, buf.getvalue(), file_name=name, icon=":material/table:",
                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+
+def col_labels(df, **overrides):
+    """Column configuration that translates the headings of a table.
+
+    The data frame keeps its English column names, because the same frame is
+    written to the Excel export, which stays English so that partners can
+    compare files. Only the heading on screen is translated.
+    """
+    import streamlit as st
+    cfg = {}
+    for name in df.columns:
+        label = t(str(name))
+        extra = overrides.get(name)
+        if extra is not None:
+            cfg[name] = extra
+        elif label != str(name):
+            cfg[name] = st.column_config.Column(label=label)
+    for name, extra in overrides.items():
+        cfg.setdefault(name, extra)
+    return cfg

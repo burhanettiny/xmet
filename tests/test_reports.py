@@ -149,3 +149,87 @@ def test_the_decision_record_is_self_contained(selection):
     h = ar.to_html(**selection)
     assert h.startswith("<!DOCTYPE html>") and "src=\"http" not in h
     assert "data:image/png;base64," in h
+
+
+# --- key findings: one source, two destinations ----------------------------
+
+from xmet_wb.ifu import loader as ifu_loader, processing as ifu_processing  # noqa: E402
+from xmet_wb.ifu.report import key_findings, render_findings  # noqa: E402
+from xmet_wb.ifu.template import blank_workbook  # noqa: E402
+from xmet_wb import i18n  # noqa: E402
+import pathlib  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def demo_processed():
+    data = pathlib.Path("sample_data/demo_workbook.xlsx").read_bytes()
+    ds = ifu_loader.load_workbook(data, filename="demo_workbook.xlsx")
+    return ifu_processing.process(ds, efficiency_default=1.0)
+
+
+def test_findings_are_returned_unrendered_so_both_destinations_can_be_right(demo_processed):
+    found = key_findings(demo_processed, aps=20.0)
+    assert found, "the demo workbook should produce findings"
+    for template, params in found:
+        assert isinstance(template, str) and isinstance(params, dict)
+        assert "{" in template, "a finding carries its numbers as placeholders, not baked in"
+
+
+def test_a_finding_reads_the_same_in_english_whether_or_not_a_translator_is_given(demo_processed):
+    found = key_findings(demo_processed, aps=20.0)
+    assert render_findings(found) == render_findings(found, translate=lambda s: s)
+
+
+def test_findings_are_translated_on_screen_and_english_in_the_report(demo_processed):
+    found = key_findings(demo_processed, aps=20.0)
+    english = render_findings(found)
+    turkish = render_findings(found, translate=lambda s: i18n.translate(s, "tr"))
+    assert english != turkish, "the interface must not show the English sentences"
+    assert "envanterde" in turkish[0].lower()
+    assert "are listed in the inventory" in english[0], "the report stays English"
+    # the numbers survive translation
+    for e, t_ in zip(english, turkish):
+        for token in [w for w in e.split() if w.replace(".", "").replace(",", "").isdigit()]:
+            assert token in t_, f"{token!r} lost in translation of {e[:40]!r}"
+
+
+def test_a_damaged_translation_falls_back_to_english_rather_than_crashing(demo_processed):
+    found = key_findings(demo_processed, aps=20.0)
+    out = render_findings(found, translate=lambda s: "{nonexistent_placeholder} broken")
+    assert len(out) == len(found)
+    assert "are listed in the inventory" in out[0]
+
+
+@pytest.mark.parametrize("code", [c for c in i18n.LANGUAGES if c != "en"])
+def test_every_finding_template_is_translated(code, demo_processed):
+    cat = i18n.catalogue(code)
+    missing = [tpl for tpl, _ in key_findings(demo_processed, aps=20.0) if not cat.get(tpl)]
+    assert not missing, f"{code} leaves {len(missing)} finding(s) in English"
+
+
+# --- the blank template ----------------------------------------------------
+
+def test_the_blank_template_is_accepted_by_the_loader_and_holds_no_rows():
+    ds = ifu_loader.load_workbook(blank_workbook(), filename="blank.xlsx")
+    for sheet in ("inventory", "analytical", "precision", "eudamed", "eqa"):
+        assert len(getattr(ds, sheet)) == 0, f"{sheet} should be empty in a blank template"
+
+
+def test_the_blank_template_carries_every_column_the_loader_reads():
+    import io
+    import openpyxl
+    wb = openpyxl.load_workbook(io.BytesIO(blank_workbook()))
+    for kind, sheet in ifu_loader.SHEET_NAMES.items():
+        if kind in ("readme", "summary", "lists"):
+            continue
+        assert sheet in wb.sheetnames, f"{sheet} missing from the blank template"
+        headers = {str(c.value).strip().lower() for c in wb[sheet][1] if c.value}
+        for wanted in ifu_loader.COLUMNS[kind].values():
+            assert wanted in headers, f"{sheet} is missing the column {wanted!r}"
+
+
+def test_a_blank_template_processes_without_error():
+    ds = ifu_loader.load_workbook(blank_workbook(), filename="blank.xlsx")
+    p = ifu_processing.process(ds, efficiency_default=1.0)
+    assert len(p.inventory) == 0
+    assert key_findings(p) == [], "nothing is claimed about an empty workbook"
