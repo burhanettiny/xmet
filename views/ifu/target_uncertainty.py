@@ -1,3 +1,4 @@
+from views.shared import col_labels
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -39,10 +40,10 @@ def render():
     obs = prec if grp == "All" else prec[prec["target_group"] == grp]
     obs = obs[obs["component_short"].isin(csel)]["cv_used"]
     with c2:
-        mode = st.radio(t("APS derived from"), [t("Agreed value"), t("State of the art (Milan model 3)")],
+        mode = st.radio(t("APS derived from"), ["Agreed value", "State of the art (Milan model 3)"],
                         help=t("Milan 2014 consensus: model 1 clinical outcome, model 2 biological variation, "
                              "model 3 state of the art. For infectious-disease NAATs model 3 is often the only "
-                             "practicable choice."))
+                             "practicable choice."), format_func=t)
         if mode == "Agreed value":
             aps = st.number_input(t("APS – maximum allowable standard uncertainty (%)"), 1.0, 200.0,
                                   float(a.get("aps") or 20), 1.0)
@@ -55,8 +56,8 @@ def render():
                 st.stop()
             st.metric(t("State-of-the-art APS"), f"{aps:.1f} %", help=f"P{pct} of {len(obs)} CV entries")
     with c3:
-        frac_opt = st.radio(t("Fraction of APS for the reference"), ["1/3", "1/2", t("Custom")],
-                            index=0 if abs(float(a.get("fraction") or 1 / 3) - 1 / 3) < 1e-6 else 2)
+        frac_opt = st.radio(t("Fraction of APS for the reference"), ["1/3", "1/2", "Custom"],
+                            index=0 if abs(float(a.get("fraction") or 1 / 3) - 1 / 3) < 1e-6 else 2, format_func=t)
         frac = {"1/3": 1 / 3, "1/2": 0.5}.get(frac_opt) or st.number_input(t("Fraction"), 0.05, 1.0,
                                                                             float(a.get("fraction") or 0.33), 0.01)
         protocol_U = st.number_input(t("Protocol target: RMP expanded uncertainty U (k = 2, %)"), 0.0, 100.0,
@@ -86,15 +87,15 @@ def render():
                          "Include": [True] * len(DEFAULT_CHAIN)})
     key = f"chain_{use_derived}_{round(rmp_default, 3)}"
     edited = st.data_editor(base, key=key, hide_index=True, width="stretch", num_rows="dynamic",
-                            column_config={"u (%)": st.column_config.NumberColumn(min_value=0.0, max_value=100.0,
+                            column_config=col_labels(base, **{"u (%)": st.column_config.NumberColumn(min_value=0.0, max_value=100.0,
                                                                                    step=0.01, format="%.2f"),
-                                           "Include": st.column_config.CheckboxColumn()})
+                                           "Include": st.column_config.CheckboxColumn()}))
     lv = edited[edited["Include"].fillna(False) & edited["u (%)"].notna()]
     levels = [(str(r["Level"]), float(r["u (%)"])) for _, r in lv.iterrows()]
     combined = m.combine(*[v for _, v in levels])
     remaining = m.remaining_budget(aps, *[v for _, v in levels])
 
-    show(ch.budget_bars(levels, aps, remaining, obs), key="budget")
+    show(ch.budget_bars(levels, aps, remaining, obs, tr=t), key="budget")
     o = obs.dropna()
     if np.isfinite(remaining):
         share_ok = 100 * (o <= remaining).mean() if len(o) else np.nan

@@ -12,9 +12,10 @@ SEQ_BLUE = [[0.0, "#f3f2ee"], [0.25, "#cde2fb"], [0.5, "#86b6ef"], [0.75, "#2a78
 
 
 def heatmap(df: pd.DataFrame, zmin=None, zmax=None, fmt: str = ".1f", title: str | None = None,
-            colorbar_title: str = "", height: int | None = None, text_suffix: str = "") -> go.Figure:
+            colorbar_title: str = "", height: int | None = None, text_suffix: str = "",
+            tr=str) -> go.Figure:
     if df is None or df.empty:
-        return empty_figure("No data")
+        return empty_figure(tr("No data"))
     z = df.to_numpy(dtype=float)
     zmin = np.nanmin(z) if zmin is None else zmin
     zmax = np.nanmax(z) if zmax is None else zmax

@@ -9,7 +9,7 @@ import streamlit as st
 
 from xmet_wb import lodu
 from xmet_wb.core.theme import CRITICAL, INK2, MUTED, SERIES, SURFACE, base_layout
-from views.shared import excel_button, kpi, page_header, show, synthetic_banner, t
+from views.shared import col_labels, excel_button, kpi, page_header, show, synthetic_banner, t
 
 SCHEMA = pd.DataFrame({"conc": pd.Series(dtype=float), "n": pd.Series(dtype=float), "k": pd.Series(dtype=float)})
 
@@ -54,9 +54,9 @@ def render():
         st.caption(t("conc = assigned concentration, n = replicates tested, k = replicates detected."))
         data = st.data_editor(st.session_state["lu_base"], num_rows="dynamic", hide_index=True, width="stretch",
                               key="lu_ed",
-                              column_config={"conc": st.column_config.NumberColumn("conc", min_value=0.0),
+                              column_config=col_labels(st.session_state["lu_base"], **{"conc": st.column_config.NumberColumn("conc", min_value=0.0),
                                              "n": st.column_config.NumberColumn("n", min_value=1, step=1),
-                                             "k": st.column_config.NumberColumn("k", min_value=0, step=1)})
+                                             "k": st.column_config.NumberColumn("k", min_value=0, step=1)}))
         st.markdown(t("##### Model"))
         link = st.radio(t("Link function"), lodu.LINKS, horizontal=True)
         q = st.select_slider("Detection probability for the LoD", [0.5, 0.9, 0.95, 0.99], value=0.95,
@@ -98,9 +98,9 @@ def render():
         show(_curve_fig(res, unit), key="lu_curve")
         st.markdown(t("**Uncertainty of the LoD**"))
         st.dataframe(summ, hide_index=True, width="stretch",
-                     column_config={"u_rel LoD (%)": st.column_config.NumberColumn(format="%.1f"),
+                     column_config=col_labels(summ, **{"u_rel LoD (%)": st.column_config.NumberColumn(format="%.1f"),
                                     "95 % interval low": st.column_config.NumberColumn(format="%.3g"),
-                                    "95 % interval high": st.column_config.NumberColumn(format="%.3g")})
+                                    "95 % interval high": st.column_config.NumberColumn(format="%.3g")}))
         lo_d, hi_d = res["delta_ci"]
         notes = [f"Delta-method 95 % CI (statistical only): {lo_d:.3g}–{hi_d:.3g} {unit}."]
         if np.isfinite(res["lowest_level_ge_q"]):

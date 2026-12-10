@@ -1,3 +1,4 @@
+from views.shared import col_labels
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -27,7 +28,7 @@ def render():
                             "Pathogen": eqa["pathogen"], "n labs": eqa["n"], "Median Ct": eqa["median_ct"],
                             "Robust SD Ct": eqa["robust_sd_ct"]})
     d = st.data_editor(src, num_rows="dynamic", width="stretch", hide_index=True, key="eqa_editor",
-                       column_config={"Robust SD Ct": st.column_config.NumberColumn(format="%.2f", min_value=0.0)})
+                       column_config=col_labels(src, **{"Robust SD Ct": st.column_config.NumberColumn(format="%.2f", min_value=0.0)}))
     d = d[d["Robust SD Ct"].notna()].copy()
     if d.empty:
         return
@@ -37,16 +38,16 @@ def render():
     repro = prec[prec["component_short"] == "Reproducibility"]["cv_used"]
     basis = "reproducibility" if len(repro) else "all components"
     ref = repro if len(repro) else prec["cv_used"]
-    stat = st.radio(t("Kit precision taken as"), [t("Median"), t("Mean"), t("Best (minimum)")], horizontal=True)
+    stat = st.radio(t("Kit precision taken as"), ["Median", "Mean", "Best (minimum)"], horizontal=True, format_func=t)
     cv_kit = {"Median": ref.median(), "Mean": ref.mean(), "Best (minimum)": ref.min()}[stat] if len(ref) else np.nan
     d["CV_kit"] = cv_kit
     d["Kit share of variance (%)"] = [m.kit_variance_share(cv_kit, c) for c in d["CV_eqa"]]
 
-    show(ch.eqa_vs_ifu(d), key="eqa")
+    show(ch.eqa_vs_ifu(d, tr=t), key="eqa")
     st.dataframe(d.rename(columns={"CV_eqa": "EQA CV %", "CV_kit": "Kit CV % (IFU)"}), hide_index=True,
                  width="stretch",
-                 column_config={c: st.column_config.NumberColumn(format="%.1f") for c in
-                                ["EQA CV %", "Kit CV % (IFU)", "Kit share of variance (%)"]})
+                 column_config=col_labels(d.rename(columns={"CV_eqa": "EQA CV %", "CV_kit": "Kit CV % (IFU)"}), **{c: st.column_config.NumberColumn(format="%.1f") for c in
+                                ["EQA CV %", "Kit CV % (IFU)", "Kit share of variance (%)"]}))
     st.caption(f"Kit CV = {stat.lower()} of IFU {basis} entries ({len(ref)} values). Share = 100 × (CV_kit/CV_EQA)². "
                "Values above 100 % mean the IFU claims are not reproduced in the field or the EQA material behaves "
                "differently (commutability).")

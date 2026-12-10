@@ -5,7 +5,7 @@ import streamlit as st
 
 from xmet_wb import units as un
 from xmet_wb.core.theme import CRITICAL, GOOD, SERIES
-from views.shared import csv_button, kpi, page_header, t
+from views.shared import col_labels, csv_button, kpi, page_header, t
 
 BASIS_NOTE = {
     "exact": ("Exact", GOOD,
@@ -39,7 +39,7 @@ def render():
     with t4:
         st.markdown(t("What each unit is, and what a conversion to a copy number would require."))
         ref = un.unit_reference()
-        st.dataframe(ref, hide_index=True, width="stretch")
+        st.dataframe(ref, hide_index=True, width="stretch", column_config=col_labels(ref))
         csv_button(ref, "unit_reference.csv")
         st.caption(t("A unit marked *not available* is not an obstacle to be worked around. Infectivity units "
                    "count what grows or infects; no general relation to a number of molecules exists, and "
@@ -96,8 +96,8 @@ def _convert():
     st.markdown(f":{'green' if res.weakest_basis == 'exact' else 'orange' if res.weakest_basis != 'material-specific' else 'red'}[**{label}.**] {note}")
     st.markdown(t("**Each step, and what it rests on**"))
     st.dataframe(res.table(), hide_index=True, width="stretch",
-                 column_config={"Factor": st.column_config.NumberColumn(format="%.6g"),
-                                "Rests on": st.column_config.TextColumn(width="large")})
+                 column_config=col_labels(res.table(), **{"Factor": st.column_config.NumberColumn(format="%.6g"),
+                                "Rests on": st.column_config.TextColumn(width="large")}))
     csv_button(res.table(), "conversion_steps.csv")
 
 
@@ -142,7 +142,7 @@ def _nomenclature():
                 "a unit; an International Unit is traceable to a standard preparation rather than to the SI; "
                 "and a mass concentration of a nucleic acid depends on the molecule's length."))
     st.dataframe(un.nomenclature_table(), hide_index=True, width="stretch",
-                 column_config={"Note": st.column_config.TextColumn(width="large")})
+                 column_config=col_labels(un.nomenclature_table(), **{"Note": st.column_config.TextColumn(width="large")}))
     st.markdown(t("**Compose a measurand name**"))
     c = st.columns(4)
     system = c[0].text_input(t("System"), placeholder=t("e.g. Nasopharyngeal swab"), key="un_sys")

@@ -7,7 +7,7 @@ import streamlit as st
 
 from xmet_wb import commutability as cm
 from xmet_wb.core.theme import CRITICAL, GOOD, INK2, MUTED, SERIES, SURFACE, base_layout, empty_figure
-from views.shared import csv_button, excel_button, kpi, page_header, show, synthetic_banner, t
+from views.shared import col_labels, csv_button, excel_button, kpi, page_header, show, synthetic_banner, t
 
 CLIN = pd.DataFrame({"sample": pd.Series(dtype=str), "x": pd.Series(dtype=float), "y": pd.Series(dtype=float)})
 MATS = pd.DataFrame({"name": pd.Series(dtype=str), "x": pd.Series(dtype=float), "y": pd.Series(dtype=float),
@@ -90,14 +90,14 @@ def render():
                                 help=t("1 means the two procedures are equally imprecise. Set it from your own "
                                      "repeatability data; a large value means the x procedure is comparatively "
                                      "error-free."))
-    scale = c[2].radio(t("Differences expressed as"), [t("Relative (%)"), t("Absolute")], key="cm_scale",
+    scale = c[2].radio(t("Differences expressed as"), ["Relative (%)", "Absolute"], key="cm_scale",
                        help=t("Relative differences are usually the more meaningful over a wide measuring "
-                            "interval."))
-    basis = c[3].radio(t("Criterion"), [t("Clinical-sample prediction interval"), t("Performance specification")],
+                            "interval."), format_func=t)
+    basis = c[3].radio(t("Criterion"), ["Clinical-sample prediction interval", "Performance specification"],
                        key="cm_basis",
                        help=t("The prediction interval asks only whether the material behaves like a clinical "
                             "sample. A specification asks whether any non-commutability is small enough to "
-                            "matter for the intended use."))
+                            "matter for the intended use."), format_func=t)
     relative = scale.startswith("Relative")
     criterion = None
     if basis == "Performance specification":
@@ -150,8 +150,8 @@ def render():
 
     st.markdown(t("**Outcome**"))
     st.dataframe(tab, hide_index=True, width="stretch",
-                 column_config={c_: st.column_config.NumberColumn(format="%.4g") for c_ in tab.columns
-                                if tab[c_].dtype.kind == "f"})
+                 column_config=col_labels(tab, **{c_: st.column_config.NumberColumn(format="%.4g") for c_ in tab.columns
+                                if tab[c_].dtype.kind == "f"}))
     inc = int((tab["Outcome"] == "Inconclusive").sum())
     if inc:
         st.warning(f"{inc} material(s) inconclusive. That is a statement about the study, not about the "

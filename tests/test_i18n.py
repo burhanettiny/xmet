@@ -139,3 +139,58 @@ def test_a_translation_keeps_the_markdown_and_placeholders_of_its_source(code):
         if set(re.findall(r"\{(\w+)\}", src)) != set(re.findall(r"\{(\w+)\}", out)):
             broken.append(f"{code}: placeholders differ in {src[:45]!r}")
     assert not broken, broken[:5]
+
+
+def _widget_calls(tree):
+    import ast as _ast
+    WIDGETS = {"selectbox", "multiselect", "radio", "pills", "segmented_control", "select_slider"}
+    for node in _ast.walk(tree):
+        if isinstance(node, _ast.Call) and isinstance(node.func, _ast.Attribute) \
+           and node.func.attr in WIDGETS:
+            yield node
+
+
+@pytest.mark.parametrize("path", VIEWS, ids=lambda p: str(p))
+def test_option_values_are_not_translated(path):
+    """A choice widget returns its option, and the code then uses that value.
+
+    Translating the options changes what the widget returns, so a lookup keyed
+    on the English value raises KeyError in one language and works in another —
+    and only when that control is touched. The display is translated with
+    format_func instead, which leaves the value alone.
+    """
+    src = path.read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    offenders = []
+    for node in _widget_calls(tree):
+        lists = [a for a in node.args[1:] if isinstance(a, ast.List)]
+        lists += [k.value for k in node.keywords if k.arg == "options" and isinstance(k.value, ast.List)]
+        for lst in lists:
+            for e in lst.elts:
+                if isinstance(e, ast.Call) and getattr(e.func, "id", "") == "t":
+                    offenders.append(f"{path}:{e.lineno}")
+    assert not offenders, "translated option values at " + ", ".join(offenders)
+
+
+@pytest.mark.parametrize("path", VIEWS, ids=lambda p: str(p))
+def test_a_default_is_one_of_the_options(path):
+    """A default that was left English while the options were translated, or the
+    reverse, makes Streamlit refuse to draw the widget at all."""
+    src = path.read_text(encoding="utf-8")
+    bad = []
+    for node in _widget_calls(ast.parse(src)):
+        opts = [a for a in node.args[1:] if isinstance(a, ast.List)]
+        opts += [k.value for k in node.keywords if k.arg == "options" and isinstance(k.value, ast.List)]
+        if not opts:
+            continue
+        literal = {e.value for e in opts[0].elts if isinstance(e, ast.Constant) and isinstance(e.value, str)}
+        if not literal:
+            continue
+        for kw in node.keywords:
+            if kw.arg != "default":
+                continue
+            values = kw.value.elts if isinstance(kw.value, ast.List) else [kw.value]
+            for v in values:
+                if isinstance(v, ast.Constant) and isinstance(v.value, str) and v.value not in literal:
+                    bad.append(f"{path}:{v.lineno} default {v.value!r}")
+    assert not bad, "default outside the options at " + ", ".join(bad)

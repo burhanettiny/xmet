@@ -11,7 +11,7 @@ from xmet_wb import dpcr, dpcr_report
 from xmet_wb.core import charts as cc
 from xmet_wb.core import metrology as m
 from xmet_wb.core.theme import CRITICAL, INK2, MUTED, SERIES, SURFACE, base_layout
-from views.shared import excel_button, kpi, page_header, show, synthetic_banner, t
+from views.shared import col_labels, excel_button, kpi, page_header, show, synthetic_banner, t
 
 SCHEMAS = {
     "replicates": pd.DataFrame({"well": pd.Series(dtype=str), "k": pd.Series(dtype=float),
@@ -174,11 +174,11 @@ def _single(v_nl, u_v, v_rxn, v_tmp, u_tmp, dil):
     bud = r.budget()
     with a:
         st.markdown(t("**Uncertainty budget of one reaction**"))
-        show(cc.hbar_interval(bud["Component"], bud["u_rel (%)"], xlabel="Relative standard uncertainty (%)",
+        show(cc.hbar_interval(bud["Component"], bud["u_rel (%)"], xlabel=t("Relative standard uncertainty (%)"),
                               fmt=".2f"), key="dp_bud")
         st.dataframe(bud, hide_index=True, width="stretch",
-                     column_config={"u_rel (%)": st.column_config.NumberColumn(format="%.3f"),
-                                    "Contribution to variance (%)": st.column_config.NumberColumn(format="%.1f")})
+                     column_config=col_labels(bud, **{"u_rel (%)": st.column_config.NumberColumn(format="%.3f"),
+                                    "Contribution to variance (%)": st.column_config.NumberColumn(format="%.1f")}))
     with b:
         st.markdown(t("**Counting precision vs. occupancy**"))
         lam_axis = np.linspace(0.02, 5, 300)
@@ -331,13 +331,13 @@ def _rm_budget(u_v):
     with x:
         parts = bud.iloc[:-2]
         bfig = cc.hbar_interval(parts["Component"], parts["u_rel (%)"],
-                                xlabel="Relative standard uncertainty (%)", fmt=".2f")
+                                xlabel=t("Relative standard uncertainty (%)"), fmt=".2f")
         figs.insert(0, ("Uncertainty components", bfig))
         show(bfig, key="dp_rmbud")
     with y:
         st.dataframe(bud, hide_index=True, width="stretch",
-                     column_config={"u_rel (%)": st.column_config.NumberColumn(format="%.2f"),
-                                    "Contribution to variance (%)": st.column_config.NumberColumn(format="%.1f")})
+                     column_config=col_labels(bud, **{"u_rel (%)": st.column_config.NumberColumn(format="%.2f"),
+                                    "Contribution to variance (%)": st.column_config.NumberColumn(format="%.1f")}))
         u = float(bud.iloc[-2]["u_rel (%)"])
         if rc:
             U_abs = rc["value"] * kf * u / 100

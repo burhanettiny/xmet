@@ -1,3 +1,4 @@
+from views.shared import col_labels
 import streamlit as st
 
 from xmet_wb.ifu import charts as ch
@@ -26,13 +27,13 @@ def render():
     tabs = st.tabs([t("CV per kit"), t("SD Ct → CV"), t("Pooled per kit"), t("Table")])
     with tabs[0]:
         show_ci = st.toggle(t("Show 95 % confidence intervals"), value=True)
-        show(ch.cv_dots(d, show_ci), key="cvdots")
+        show(ch.cv_dots(d, show_ci, tr=t), key="cvdots")
         st.caption(f"E = {p.efficiency:.2f} assumed where the IFU gives no efficiency. Confidence intervals use "
                    "χ² with n − 1 degrees of freedom; for nested designs (site × day × run) the true interval is wider.")
 
     with tabs[1]:
         aps = st.number_input(t("Reference line: APS (%)"), 0.0, 200.0, float(p.assumptions.get("aps") or 20), 1.0)
-        show(ch.cv_curve(d, (0.9, 1.0), aps), key="curve")
+        show(ch.cv_curve(d, (0.9, 1.0), aps, tr=t), key="curve")
         sd_lim = m.sd_ct_from_cv(aps, p.efficiency)
         st.markdown(f"With E = {p.efficiency:.0%}, a CV of **{aps:g} %** corresponds to an SD of only "
                     f"**{sd_lim:.3f} Ct**. A small Ct dispersion already implies a large concentration dispersion – "
@@ -45,9 +46,9 @@ def render():
     with tabs[2]:
         pk = precision_by_kit(d)
         st.dataframe(pk, hide_index=True, width="stretch",
-                     column_config={"Pooled SD Ct": st.column_config.NumberColumn(format="%.3f"),
+                     column_config=col_labels(pk, **{"Pooled SD Ct": st.column_config.NumberColumn(format="%.3f"),
                                     "CV % (pooled)": st.column_config.NumberColumn(format="%.1f"),
-                                    "Total n": st.column_config.NumberColumn(format="%d")})
+                                    "Total n": st.column_config.NumberColumn(format="%d")}))
         st.caption(t("Pooled SD = √(Σ(nᵢ−1)sᵢ² / Σ(nᵢ−1)) over the levels of one component; levels at different "
                    "concentrations are pooled, so read it as a typical value."))
         csv_button(pk, "precision_pooled.csv")
@@ -57,6 +58,6 @@ def render():
                 "sd_ct_lo", "sd_ct_hi", "efficiency_used", "cv_calc", "cv_reported", "cv_used", "cv_lo", "cv_hi",
                 "cv_source", "design", "_row"]
         st.dataframe(d[cols], hide_index=True, width="stretch",
-                     column_config={c: st.column_config.NumberColumn(format="%.2f") for c in
-                                    ["sd_ct_lo", "sd_ct_hi", "cv_calc", "cv_used", "cv_lo", "cv_hi"]} | {"_row": "Sheet row"})
+                     column_config=col_labels(d[cols], **{c: st.column_config.NumberColumn(format="%.2f") for c in
+                                    ["sd_ct_lo", "sd_ct_hi", "cv_calc", "cv_used", "cv_lo", "cv_hi"]} | {"_row": "Sheet row"}))
         csv_button(d[cols], "precision_entries.csv")

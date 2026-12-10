@@ -117,21 +117,29 @@ def excel_button(sheets: dict, name: str, label: str = "Download workbook (.xlsx
 
 
 def col_labels(df, **overrides):
-    """Column configuration that translates the headings of a table.
+    """Column configuration that translates the headings a table shows.
 
-    The data frame keeps its English column names, because the same frame is
-    written to the Excel export, which stays English so that partners can
-    compare files. Only the heading on screen is translated.
+    The data frame keeps its English column names, because the same frame goes
+    into the Excel export, which stays English so that partners can compare
+    files. Only the heading on screen is translated.
+
+    An override is respected: a plain string is taken as the caller's own
+    label, and a column configuration that carries no label of its own gets the
+    translated one, so number formats and widths survive.
     """
     import streamlit as st
-    cfg = {}
-    for name in df.columns:
-        label = t(str(name))
+    out: dict = {}
+    for col in getattr(df, "columns", []):
+        name = str(col)
+        label = t(name)
         extra = overrides.get(name)
-        if extra is not None:
-            cfg[name] = extra
-        elif label != str(name):
-            cfg[name] = st.column_config.Column(label=label)
+        if extra is None:
+            if label != name:
+                out[name] = st.column_config.Column(label=label)
+        elif isinstance(extra, dict):
+            out[name] = {**extra, "label": extra.get("label") or label}
+        else:
+            out[name] = extra
     for name, extra in overrides.items():
-        cfg.setdefault(name, extra)
-    return cfg
+        out.setdefault(name, extra)
+    return out

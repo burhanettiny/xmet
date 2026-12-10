@@ -7,7 +7,7 @@ import streamlit as st
 from xmet_wb import altnaat as an
 from xmet_wb import altnaat_report as ar
 from xmet_wb.core import charts as cc
-from views.shared import csv_button, excel_button, kpi, page_header, show, synthetic_banner, t
+from views.shared import col_labels, csv_button, excel_button, kpi, page_header, show, synthetic_banner, t
 
 
 def _init():
@@ -64,9 +64,9 @@ def render():
             st.markdown(t("**Criteria and weights**"))
             crit = st.data_editor(st.session_state["alt_criteria"], num_rows="dynamic", hide_index=True,
                                   width="stretch", key="alt_crit_editor",
-                                  column_config={"Weight": st.column_config.NumberColumn(min_value=0, max_value=100,
+                                  column_config=col_labels(st.session_state["alt_criteria"], **{"Weight": st.column_config.NumberColumn(min_value=0, max_value=100,
                                                                                          step=1),
-                                                 "Scale anchors": st.column_config.TextColumn(width="large")})
+                                                 "Scale anchors": st.column_config.TextColumn(width="large")}))
             st.session_state["alt_criteria_cur"] = crit
             tot = pd.to_numeric(crit["Weight"], errors="coerce").sum()
             st.caption(f"Sum of weights: {tot:g} (weights are normalised, so they need not add up to 100).")
@@ -116,7 +116,7 @@ def render():
                 cfg = {c: st.column_config.NumberColumn(c[:22] + ("…" if len(c) > 22 else ""), min_value=1,
                                                         max_value=5, step=1, format="%d", help=c)
                        for c in crits}
-                ed = st.data_editor(st.session_state["alt_scores"][r], width="stretch", column_config=cfg,
+                ed = st.data_editor(st.session_state["alt_scores"][r], width="stretch", column_config=col_labels(st.session_state["alt_scores"][r], **cfg),
                                     key=f"alt_ed_{r}")
                 st.session_state["alt_scores"][r] = ed
                 filled = ed.notna().to_numpy().mean() * 100 if ed.size else 0
@@ -188,8 +188,8 @@ def render():
 def _results(scores, weights):
     ss = st.session_state
     c1, c2 = st.columns(2)
-    agg_m = c1.radio(t("Aggregate raters by"), [t("median"), t("mean")], horizontal=True, key="alt_agg",
-                     help=t("Median is robust to a single outlying rater."))
+    agg_m = c1.radio(t("Aggregate raters by"), ["median", "mean"], horizontal=True, key="alt_agg",
+                     help=t("Median is robust to a single outlying rater."), format_func=t)
     conc = c2.select_slider("Uncertainty about the weights", options=[5, 10, 20, 50, 100], value=20,
                             key="alt_conc", format_func=lambda v: {5: "very high", 10: "high", 20: "moderate",
                                                                    50: "low", 100: "very low"}[v],
@@ -215,17 +215,17 @@ def _results(scores, weights):
         st.markdown(t("**Weighted score** (bars) with 5th–95th percentile under perturbed weights"))
         s = stab.reindex(ws.index)
         show(cc.hbar_interval(ws.index, ws["Score (0–100)"], s["Score 5th pct"], s["Score 95th pct"],
-                              xlabel="Weighted score (0–100)", fmt=".0f"), key="alt_bar")
+                              xlabel=t("Weighted score (0–100)"), fmt=".0f"), key="alt_bar")
     with right:
         st.markdown(t("**Probability of each rank**"))
-        show(cc.heatmap(prob * 100, 0, 100, fmt=".0f", text_suffix=" %", colorbar_title="%"), key="alt_prob")
+        show(cc.heatmap(prob * 100, 0, 100, fmt=".0f", text_suffix=" %", colorbar_title="%", tr=t), key="alt_prob")
 
     st.markdown(t("**Aggregated scores (1–5)**"))
     show(cc.heatmap(agg.rename(columns=lambda c: c if len(c) < 26 else c[:24] + "…"), 1, 5, fmt=".1f",
-                    colorbar_title="score"), key="alt_heat")
+                    colorbar_title="score", tr=t), key="alt_heat")
     with st.expander(t("Contribution of each criterion to the weighted score")):
-        st.dataframe(ws, width="stretch", column_config={c: st.column_config.NumberColumn(format="%.1f")
-                                                         for c in ws.columns if c != "Rank"})
+        st.dataframe(ws, width="stretch", column_config=col_labels(ws, **{c: st.column_config.NumberColumn(format="%.1f")
+                                                         for c in ws.columns if c != "Rank"}))
         csv_button(ws.reset_index(), "altnaat_ranking.csv")
 
     st.markdown(t("**Agreement between raters**"))
@@ -234,12 +234,12 @@ def _results(scores, weights):
                else "very weak")
         st.markdown(f"Kendall's W = **{kw['W']:.2f}** ({txt} agreement; χ² = {kw['chi2']:.1f}, df = {kw['df']}, "
                     f"p = {kw['p']:.3f}) on the rankings each rater's own scores produce.")
-        st.dataframe(rr, width="stretch", column_config={c: st.column_config.NumberColumn(format="%.1f")
-                                                         for c in rr.columns})
+        st.dataframe(rr, width="stretch", column_config=col_labels(rr, **{c: st.column_config.NumberColumn(format="%.1f")
+                                                         for c in rr.columns}))
         dis = an.disagreement(scores)
         if len(dis):
             st.markdown(t("Cells where raters differ by **2 points or more** – worth discussing before deciding:"))
-            st.dataframe(dis, hide_index=True, width="stretch")
+            st.dataframe(dis, hide_index=True, width="stretch", column_config=col_labels(dis))
     else:
         st.caption(t("Add a second rater to assess agreement."))
     return ws

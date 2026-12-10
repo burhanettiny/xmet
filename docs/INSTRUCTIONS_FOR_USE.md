@@ -210,7 +210,13 @@ The whole interface is translated, method explanations included. Two things stay
 
 Download file names are not translated either, so that the same analysis does not arrive in a partner's inbox
 under nine different names. Symbols, the sheet names of the A1.1.4 workbook and the bibliography are left as
-they are.
+they are, and so is anything that comes out of your own file: a manufacturer, a country or a target name is
+shown as you wrote it.
+
+Charts and tables are translated in what they show, not in what they hold. A table keeps its English column
+names, because the same table is written to the Excel export; only the heading on screen is translated. The
+same holds for the choices in a drop-down: the interface translates how an option is displayed and never what
+it stands for, so a file exported from a Turkish session says the same as one exported from a German session.
 
 The translations were made by the developer, not by native speakers of each language. The terminology follows
 the ISO and JCGM vocabulary where it exists, but a partner institute reading its own language will be a better
@@ -281,7 +287,7 @@ Run the suite with `pytest -q` after `pip install -r requirements-dev.txt`.
 | Item | Value |
 |---|---|
 | Name | XMET Metrology Workbench |
-| Version | 1.7.0 |
+| Version | 1.8.0 |
 | Repository | https://github.com/burhanettiny/xmet |
 | Licence | MIT |
 | Author | Burhanettin Yalçınkaya, TÜBİTAK UME, Bioanalysis Laboratory |
@@ -313,6 +319,7 @@ Do not attach confidential or consortium data to an issue.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.8.0 | 2026-12-10 | Chart labels and table headings translated; blank A1.1.4 workbook; demo loads on the first click. |
 | 1.7.0 | 2026-12-08 | Interface fully translated: 561 strings in each of the nine languages, page contents included. |
 | 1.6.0 | 2026-12-04 | Gapped alignment in the variant module; value-assignment report for dPCR; decision record for the altNAAT selector. |
 | 1.5.0 | 2026-12-04 | Quantity converter added (eight modules); interface available in nine languages. |

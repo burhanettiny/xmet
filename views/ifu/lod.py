@@ -1,3 +1,4 @@
+from views.shared import col_labels
 import streamlit as st
 
 from xmet_wb.ifu import charts as ch
@@ -37,12 +38,12 @@ def render():
         st.markdown(t("Ratio between the highest and the lowest LoD reported **by the same kit for the same target "
                     "and unit**. A large spread means that a single LoD figure does not describe the assay; for "
                     "the RMP it shows why a commutable, sequence-characterised reference material matters."))
-        show(ch.lod_spread(sp), key="spread")
+        show(ch.lod_spread(sp, tr=t), key="spread")
         if len(sp):
             st.dataframe(sp, hide_index=True, width="stretch",
-                         column_config={"Lowest LoD": st.column_config.NumberColumn(format="%.3g"),
+                         column_config=col_labels(sp, **{"Lowest LoD": st.column_config.NumberColumn(format="%.3g"),
                                         "Highest LoD": st.column_config.NumberColumn(format="%.3g"),
-                                        "Fold range": st.column_config.NumberColumn(format="%.1f ×")})
+                                        "Fold range": st.column_config.NumberColumn(format="%.1f ×")}))
             csv_button(sp, "lod_strain_spread.csv")
 
     with tabs[2]:
@@ -50,20 +51,20 @@ def render():
         unit_tbl = lod.groupby(["unit_eff", "unit_how"]).agg(entries=("kit_id", "size"), kits=("kit_id", "nunique"),
                                                       to_copies=("lod_cpml", "count")).reset_index()
         st.dataframe(unit_tbl, hide_index=True, width="stretch",
-                     column_config={"unit_eff": t("Unit"), "unit_how": t("Resolution"), "entries": t("Entries"),
-                                    "kits": t("Kits"), "to_copies": t("Converted to copies/mL")})
+                     column_config=col_labels(unit_tbl, **{"unit_eff": t("Unit"), "unit_how": t("Resolution"), "entries": t("Entries"),
+                                    "kits": t("Kits"), "to_copies": t("Converted to copies/mL")}))
         conv = lod[lod["unit_eff"].astype(str).str.startswith("copies")]
         if len(conv):
             st.markdown(t("**Copy-based entries**"))
             st.dataframe(conv[["kit_label", "target", "lod_value", "unit_eff", "sample_ul", "elution_ul",
                                "template_ul", "conv_factor_used", "lod_cpml", "conv_source"]],
                          hide_index=True, width="stretch",
-                         column_config={"kit_label": t("Kit"), "target": t("Target"), "lod_value": "LoD",
+                         column_config=col_labels(conv[["kit_label", "target", "lod_value", "unit_eff", "sample_ul", "elution_ul", "template_ul", "conv_factor_used", "lod_cpml", "conv_source"]], **{"kit_label": t("Kit"), "target": t("Target"), "lod_value": "LoD",
                                         "unit_eff": t("Unit"), "sample_ul": t("Sample µL"), "elution_ul": t("Elution µL"),
                                         "template_ul": t("Template µL"),
                                         "conv_factor_used": st.column_config.NumberColumn(t("Factor"), format="%.4g"),
                                         "lod_cpml": st.column_config.NumberColumn(t("copies/mL"), format="%.3g"),
-                                        "conv_source": t("How")})
+                                        "conv_source": t("How")}))
         st.caption(t("Conversion: copies/mL = copies/reaction × (elution volume / template volume) ÷ "
                    "(sample volume in mL), assuming complete extraction recovery. A factor typed into the "
                    "workbook takes precedence."))
@@ -72,6 +73,6 @@ def render():
         cols = ["kit_id", "kit_label", "target", "target_group", "subtype", "lod_value", "unit_eff", "lod_criterion",
                 "lod_material", "material_details", "lod_cpml", "traceability", "_row"]
         st.dataframe(lod[cols], hide_index=True, width="stretch",
-                     column_config={"_row": t("Sheet row"), "lod_value": st.column_config.NumberColumn("LoD", format="%.3g"),
-                                    "lod_cpml": st.column_config.NumberColumn(t("copies/mL"), format="%.3g")})
+                     column_config=col_labels(lod[cols], **{"_row": t("Sheet row"), "lod_value": st.column_config.NumberColumn("LoD", format="%.3g"),
+                                    "lod_cpml": st.column_config.NumberColumn(t("copies/mL"), format="%.3g")}))
         csv_button(lod[cols], "lod_entries.csv")

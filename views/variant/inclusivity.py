@@ -7,7 +7,7 @@ import streamlit as st
 
 from xmet_wb import inclusivity as inc
 from xmet_wb.core.theme import CRITICAL, GOOD, INK2, MUTED, SERIES, SURFACE, base_layout, empty_figure
-from views.shared import csv_button, excel_button, kpi, page_header, show, t
+from views.shared import col_labels, csv_button, excel_button, kpi, page_header, show, t
 
 CAT_COLOUR = {
     "Perfect match": GOOD,
@@ -165,7 +165,7 @@ def _overview(oligos, seqs, roll):
     st.markdown(t("**Outcome per assay**"))
     show(_stacked(inc.category_matrix(roll)), key="vr_stack")
     st.dataframe(incl, hide_index=True, width="stretch",
-                 column_config={"Within the chosen rule (%)": st.column_config.NumberColumn(format="%.0f")})
+                 column_config=col_labels(incl, **{"Within the chosen rule (%)": st.column_config.NumberColumn(format="%.0f")}))
     st.caption(t("The rule counts a perfect match, or a mismatch away from the 3' end, as covered. Anything "
                "else should be confirmed experimentally before the assay is relied on for that variant."))
     worst = roll[roll["Worst category"].isin(["3'-terminal mismatch", "Not found", "Mismatch in the last 5 nt",
@@ -173,9 +173,9 @@ def _overview(oligos, seqs, roll):
     if len(worst):
         st.markdown(t("**Sequences to look at first**"))
         st.dataframe(worst.sort_values("Worst category"), hide_index=True, width="stretch",
-                     column_config={"Amplicon length (nt)": st.column_config.NumberColumn(format="%.0f"),
+                     column_config=col_labels(worst.sort_values("Worst category"), **{"Amplicon length (nt)": st.column_config.NumberColumn(format="%.0f"),
                                     "Detail": st.column_config.TextColumn(t("Mismatches per oligo"),
-                                                                          width="medium")})
+                                                                          width="medium")}))
     else:
         st.success(t("Every assay matches every sequence without mismatches."), icon=":material/check_circle:")
 
@@ -216,9 +216,9 @@ def _oligo_detail(results, oligos, win):
     st.dataframe(d[["Sequence", "Strand", "Start (plus strand)", "Mismatches", "Ambiguous positions",
                     "Mismatch positions (5'->3')", "Distance of worst mismatch from 3' end", "Category"]],
                  hide_index=True, width="stretch",
-                 column_config={"Start (plus strand)": st.column_config.NumberColumn(format="%.0f"),
+                 column_config=col_labels(d[["Sequence", "Strand", "Start (plus strand)", "Mismatches", "Ambiguous positions", "Mismatch positions (5'->3')", "Distance of worst mismatch from 3' end", "Category"]], **{"Start (plus strand)": st.column_config.NumberColumn(format="%.0f"),
                                 "Distance of worst mismatch from 3' end":
-                                    st.column_config.NumberColumn(t("Distance from 3' end"), format="%.0f")})
+                                    st.column_config.NumberColumn(t("Distance from 3' end"), format="%.0f")}))
 
 
 def _profile_fig(prof, sequence, win, role):
@@ -252,13 +252,13 @@ def _all_results(results, roll):
     sel_c = b.multiselect(t("Categories"), cats, default=cats)
     d = results[results["Assay"].isin(sel_a) & results["Category"].isin(sel_c)]
     st.dataframe(d, hide_index=True, width="stretch", height=430,
-                 column_config={"Start (plus strand)": st.column_config.NumberColumn(format="%.0f"),
+                 column_config=col_labels(d, **{"Start (plus strand)": st.column_config.NumberColumn(format="%.0f"),
                                 "Distance of worst mismatch from 3' end":
-                                    st.column_config.NumberColumn(t("Distance from 3' end"), format="%.0f")})
+                                    st.column_config.NumberColumn(t("Distance from 3' end"), format="%.0f")}))
     csv_button(d, "inclusivity_results.csv")
     st.markdown(t("**Per assay and sequence**"))
     st.dataframe(roll, hide_index=True, width="stretch",
-                 column_config={"Amplicon length (nt)": st.column_config.NumberColumn(format="%.0f")})
+                 column_config=col_labels(roll, **{"Amplicon length (nt)": st.column_config.NumberColumn(format="%.0f")}))
 
 
 def _consequence(results, roll, oligos, seqs):

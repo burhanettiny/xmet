@@ -1,3 +1,4 @@
+from views.shared import col_labels
 import pandas as pd
 import streamlit as st
 
@@ -37,13 +38,13 @@ def render():
     st.caption(f"{len(view)} of {len(inv)} assays")
     ev = st.dataframe(
         view, hide_index=True, width="stretch", height=420, on_select="rerun", selection_mode="single-row",
-        column_config={
+        column_config=col_labels(view, **{
             "kit_id": t("Kit ID"), "manufacturer": t("Manufacturer"), "country": t("Country"), "product": t("Product"),
             "platform": t("Platform"), "regulatory": t("Regulatory"), "ifu_source": t("Source"), "ifu_region": t("IFU region"),
             "status": t("Review status"),
             "has_lod": st.column_config.CheckboxColumn("LoD"),
             "has_precision": st.column_config.CheckboxColumn(t("Precision")),
-        },
+        }),
     )
     csv_button(view, "kit_inventory.csv")
 
@@ -84,20 +85,20 @@ def render():
         st.markdown(t("**Limit of detection**"))
         st.dataframe(lod[["target", "lod_value", "unit_eff", "lod_criterion", "material_details", "lod_cpml",
                           "conv_source"]], hide_index=True, width="stretch",
-                     column_config={"target": t("Target"), "lod_value": st.column_config.NumberColumn("LoD", format="%.3g"),
+                     column_config=col_labels(lod[["target", "lod_value", "unit_eff", "lod_criterion", "material_details", "lod_cpml", "conv_source"]], **{"target": t("Target"), "lod_value": st.column_config.NumberColumn("LoD", format="%.3g"),
                                     "unit_eff": t("Unit"), "lod_criterion": t("Criterion"),
                                     "material_details": t("Material"), "conv_source": t("copies/mL conversion"),
-                                    "lod_cpml": st.column_config.NumberColumn(t("LoD copies/mL"), format="%.3g")})
+                                    "lod_cpml": st.column_config.NumberColumn(t("LoD copies/mL"), format="%.3g")}))
     pr = p.precision[p.precision["kit_id"] == kit]
     if len(pr):
         st.markdown(t("**Precision**"))
         st.dataframe(pr[["target", "component", "level", "n", "mean_ct", "sd_ct", "cv_used", "cv_lo", "cv_hi",
                          "design"]], hide_index=True, width="stretch",
-                     column_config={"target": t("Target"), "component": t("Component"), "level": t("Level"),
+                     column_config=col_labels(pr[["target", "component", "level", "n", "mean_ct", "sd_ct", "cv_used", "cv_lo", "cv_hi", "design"]], **{"target": t("Target"), "component": t("Component"), "level": t("Level"),
                                     "mean_ct": t("Mean Ct"), "sd_ct": t("SD Ct"),
                                     "cv_used": st.column_config.NumberColumn(t("CV %"), format="%.1f"),
                                     "cv_lo": st.column_config.NumberColumn(t("CI low"), format="%.1f"),
                                     "cv_hi": st.column_config.NumberColumn(t("CI high"), format="%.1f"),
-                                    "design": t("Design")})
+                                    "design": t("Design")}))
     if not len(lod) and not len(pr):
         st.caption(t("No analytical or precision data extracted for this kit yet."))

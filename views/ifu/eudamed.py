@@ -1,3 +1,4 @@
+from views.shared import col_labels
 import streamlit as st
 
 from xmet_wb.ifu import charts as ch
@@ -25,25 +26,25 @@ def render():
     kpi(c[4], f"{100 * ins['linked'].mean():.0f} %" if len(ins) else "–", t("In-scope records linked to inventory"))
     st.write("")
 
-    show(ch.eudamed_scope(e), key="scope")
+    show(ch.eudamed_scope(e, tr=t), key="scope")
     a, b = st.columns(2, gap="large")
     with a:
         st.markdown(t("**Risk class of in-scope / to-verify records, by legislation**"))
         show(ch.stacked_by(e[e["in_scope"].isin(["Yes", "Check"])], "risk_class", "legislation",
-                           order=["IVDD", "IVDR"]), key="leg")
+                           order=["IVDD", "IVDR"], tr=t), key="leg")
     with b:
         st.markdown(t("**Country of first placing on the market**"))
-        show(ch.stacked_by(e, "first_market", "legislation", order=["IVDD", "IVDR"]), key="fm")
+        show(ch.stacked_by(e, "first_market", "legislation", order=["IVDD", "IVDR"], tr=t), key="fm")
 
     st.markdown(t("**Records**"))
     cols = ["search_label", "category", "in_scope", "manufacturer", "srn", "device", "risk_class", "legislation",
             "first_market", "basic_udi", "n_udi", "kit_id", "notes"]
     st.dataframe(e[cols], hide_index=True, width="stretch", height=380,
-                 column_config={"search_label": t("Search"), "category": t("Category"), "in_scope": t("In scope"),
+                 column_config=col_labels(e[cols], **{"search_label": t("Search"), "category": t("Category"), "in_scope": t("In scope"),
                                 "manufacturer": t("Manufacturer"), "srn": "SRN", "device": t("Device"),
                                 "risk_class": t("Risk class"), "legislation": t("Legislation"),
                                 "first_market": t("First on market"), "basic_udi": t("Basic UDI-DI"),
-                                "kit_id": t("Inventory Kit ID"), "n_udi": t("UDI-DIs"), "notes": t("Notes")})
+                                "kit_id": t("Inventory Kit ID"), "n_udi": t("UDI-DIs"), "notes": t("Notes")}))
     csv_button(e[cols], "eudamed_records.csv")
     st.caption(t("Classification of scope is a reviewer judgement from the device name; IVDD records are legacy "
                "devices placed on the market under the Directive."))

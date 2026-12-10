@@ -8,15 +8,15 @@ from scipy import stats
 
 from xmet_wb import conformity as cf
 from xmet_wb.core.theme import AXIS, CRITICAL, GOOD, INK2, MUTED, SERIES, SURFACE, base_layout
-from views.shared import csv_button, excel_button, kpi, page_header, show, t
+from views.shared import col_labels, csv_button, excel_button, kpi, page_header, show, t
 
 INF = float("inf")
 
 
 def _limits_inputs(prefix: str):
     c = st.columns(4)
-    two = c[0].selectbox(t("Specification"), [t("Two-sided"), t("Upper limit only"), t("Lower limit only")],
-                         key=f"{prefix}_sided")
+    two = c[0].selectbox(t("Specification"), ["Two-sided", "Upper limit only", "Lower limit only"],
+                         key=f"{prefix}_sided", format_func=t)
     tl = -INF
     tu = INF
     if two in ("Two-sided", "Lower limit only"):
@@ -49,7 +49,7 @@ def _rule_inputs(u: float, prefix: str):
                                "protects the user of the result; guarded rejection protects the producer."))
     g = 0.0
     if mode != "simple":
-        how = c[1].radio(t("Guard band from"), [t("Target risk"), t("Multiplier g")], key=f"{prefix}_how")
+        how = c[1].radio(t("Guard band from"), ["Target risk", "Multiplier g"], key=f"{prefix}_how", format_func=t)
         if how == "Target risk":
             target = c[2].select_slider("Target specific risk at the limit", [0.005, 0.01, 0.025, 0.05, 0.10],
                                         value=0.025, format_func=lambda v: f"{v:.1%}", key=f"{prefix}_target")
@@ -218,7 +218,7 @@ def _risk():
                    "for consumer's risk; which matters more is a policy decision, not a statistical one.")
     with st.expander(t("Risk table")):
         st.dataframe(tab, hide_index=True, width="stretch",
-                     column_config={c_: st.column_config.NumberColumn(format="%.3f") for c_ in tab.columns})
+                     column_config=col_labels(tab, **{c_: st.column_config.NumberColumn(format="%.3f") for c_ in tab.columns}))
         csv_button(tab, "conformity_risk_vs_guardband.csv")
 
 
@@ -289,8 +289,8 @@ def _batch():
     mx = res["Specific risk"].max()
     kpi(k[3], f"{mx:.1%}" if np.isfinite(mx) else "–", t("Highest specific risk"), t("of any single decision"))
     st.dataframe(res, hide_index=True, width="stretch",
-                 column_config={"Conformance probability": st.column_config.NumberColumn(format="%.3f"),
-                                "Specific risk": st.column_config.NumberColumn(format="%.3f")})
+                 column_config=col_labels(res, **{"Conformance probability": st.column_config.NumberColumn(format="%.3f"),
+                                "Specific risk": st.column_config.NumberColumn(format="%.3f")}))
     excel_button({"Conformity": res,
                   "Settings": pd.DataFrame({"Setting": ["TL", "TU", "u", "decision rule", "g"],
                                             "Value": [tl, tu, u, cf.MODE_LABELS[mode], g]})},
@@ -340,10 +340,10 @@ def _capability():
                      "Acceptance interval": "empty" if w >= half else f"± {half - w:.2f} %"})
     tab = pd.DataFrame(rows)
     st.dataframe(tab, hide_index=True, width="stretch",
-                 column_config={"g": st.column_config.NumberColumn(format="%.2f"),
+                 column_config=col_labels(tab, **{"g": st.column_config.NumberColumn(format="%.2f"),
                                 "Guard band w (%)": st.column_config.NumberColumn(format="%.2f"),
                                 "Share of the tolerance half-width consumed (%)":
-                                    st.column_config.NumberColumn(format="%.0f")})
+                                    st.column_config.NumberColumn(format="%.0f")}))
     if not cap.fit:
         st.warning(t("The procedure's uncertainty is larger than the MPU, so results cannot be judged against "
                    "this specification with an acceptable risk until the uncertainty is reduced."),
